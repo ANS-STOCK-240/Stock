@@ -37,7 +37,6 @@
     body {
       font-family: 'Inter', 'Hind Siliguri', sans-serif;
     }
-    /* Custom Scrollbars */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -97,27 +96,13 @@
           <span>Team Cloud Sync</span>
         </button>
 
-        <!-- Telegram Bot Button -->
-        <button onclick="openTelegramModal()" class="relative px-3 py-1.5 text-xs font-medium rounded-lg bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/30 flex items-center gap-1.5 transition">
-          <i data-lucide="send" class="w-4 h-4 text-sky-400"></i>
-          <span>Telegram Bot</span>
-          <span id="tg-status-dot" class="w-2 h-2 rounded-full bg-amber-400" title="Bot Status"></span>
-        </button>
-
-        <!-- Log Drawer Toggle -->
-        <button id="btn-toggle-log" onclick="toggleLogDrawer()" class="relative px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1.5 transition">
-          <i data-lucide="history" class="w-4 h-4 text-amber-400"></i>
-          <span>Activity History</span>
-          <span id="log-count-badge" class="ml-1 px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">0</span>
-        </button>
-
         <!-- CSV Export Button -->
         <button onclick="exportToCSV()" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1.5 transition shadow-sm">
           <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
           <span>Export Excel/CSV</span>
         </button>
 
-        <!-- Backup & Restore Dropdown/Modal -->
+        <!-- Backup & Restore Modal -->
         <button onclick="openBackupModal()" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1.5 transition">
           <i data-lucide="database" class="w-4 h-4 text-blue-400"></i>
           <span>Backup / Restore</span>
@@ -137,7 +122,6 @@
 
     <!-- KPI STATS OVERVIEW -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-      <!-- Total Designs -->
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex items-center justify-between shadow-sm">
         <div>
           <p class="text-xs text-slate-400 font-medium">মোট ডিজাইন (Codes)</p>
@@ -149,7 +133,6 @@
         </div>
       </div>
 
-      <!-- Total Pairs Stocked -->
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex items-center justify-between shadow-sm">
         <div>
           <p class="text-xs text-slate-400 font-medium">মোট জুতার স্টক (Pairs)</p>
@@ -161,7 +144,6 @@
         </div>
       </div>
 
-      <!-- Low Stock Items (< 5 pairs) -->
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex items-center justify-between shadow-sm">
         <div>
           <p class="text-xs text-slate-400 font-medium">লো স্টক ডিজাইন (&lt; 5 পিস)</p>
@@ -173,7 +155,6 @@
         </div>
       </div>
 
-      <!-- Out of Stock Designs (0 pairs) -->
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex items-center justify-between shadow-sm">
         <div>
           <p class="text-xs text-slate-400 font-medium">স্টক শেষ (Out of Stock)</p>
@@ -225,7 +206,6 @@
 
         <!-- Filter Dropdowns -->
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Stock Filter -->
           <select id="filter-stock-status" onchange="applyFilters()" class="bg-slate-950 border border-slate-700 rounded-lg text-xs py-2 px-3 text-slate-200 focus:outline-none focus:border-rose-500">
             <option value="all">সব স্টক ফিল্টার</option>
             <option value="favourite">শুধুমাত্র Favourite (★)</option>
@@ -234,7 +214,6 @@
             <option value="out_of_stock">স্টক শেষ (0 পিস)</option>
           </select>
 
-          <!-- Color Filter -->
           <select id="filter-color" onchange="applyFilters()" class="bg-slate-950 border border-slate-700 rounded-lg text-xs py-2 px-3 text-slate-200 focus:outline-none focus:border-rose-500">
             <option value="all">সব কালার</option>
             <option value="Black">Black</option>
@@ -250,7 +229,6 @@
             <option value="Rose Gold">Rose Gold</option>
           </select>
 
-          <!-- Page Size -->
           <select id="page-size-select" onchange="changePageSize()" class="bg-slate-950 border border-slate-700 rounded-lg text-xs py-2 px-3 text-slate-200 focus:outline-none focus:border-rose-500">
             <option value="12">১২ টি কার্ড / পেজ</option>
             <option value="24" selected>২৪ টি কার্ড / পেজ</option>
@@ -265,35 +243,23 @@
       <!-- Quick Color Legend Swatches -->
       <div class="pt-2 border-t border-slate-800/80 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-400">
         <span class="font-semibold text-slate-300">১১টি কালার লিস্ট:</span>
-        <div id="color-legend-container" class="flex flex-wrap items-center gap-2">
-          <!-- Dynamically populated color swatches -->
-        </div>
+        <div id="color-legend-container" class="flex flex-wrap items-center gap-2"></div>
       </div>
     </div>
 
     <!-- PAGINATION BAR (TOP) -->
     <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
-      <div id="pagination-info" class="font-medium">
-        দেখাচ্ছে ১-২৪ (মোট ২৪৭টি ডিজাইন)
-      </div>
-      <div id="pagination-controls" class="flex items-center space-x-1">
-        <!-- Buttons rendered dynamically -->
-      </div>
+      <div id="pagination-info" class="font-medium">দেখাচ্ছে ১-২৪ (মোট ২৪৭টি ডিজাইন)</div>
+      <div id="pagination-controls" class="flex items-center space-x-1"></div>
     </div>
 
     <!-- CARDS GRID CONTAINER -->
-    <div id="cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-      <!-- Dynamic Design Cards will be rendered here -->
-    </div>
+    <div id="cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
 
     <!-- PAGINATION BAR (BOTTOM) -->
     <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400 pt-4 border-t border-slate-800">
-      <div id="pagination-info-bottom" class="font-medium">
-        দেখাচ্ছে ১-২৪ (মোট ২৪৭টি ডিজাইন)
-      </div>
-      <div id="pagination-controls-bottom" class="flex items-center space-x-1">
-        <!-- Buttons rendered dynamically -->
-      </div>
+      <div id="pagination-info-bottom" class="font-medium">দেখাচ্ছে ১-২৪ (মোট ২৪৭টি ডিজাইন)</div>
+      <div id="pagination-controls-bottom" class="flex items-center space-x-1"></div>
     </div>
 
   </main>
@@ -301,7 +267,7 @@
   <!-- ================= FOOTER ================= -->
   <footer class="mt-auto bg-slate-900 border-t border-slate-800 py-4 text-center text-xs text-slate-500">
     <div class="max-w-7xl mx-auto px-4">
-      <p>© 2026 A & S FASHION. All Rights Reserved. Designed for Eid Stock Management.</p>
+      <p>© 2026 A & S FASHION. All Rights Reserved. Fast Sync Stock Manager.</p>
     </div>
   </footer>
 
@@ -320,9 +286,8 @@
 
       <div class="space-y-3 text-xs">
         <div class="p-3 rounded-lg bg-slate-950 border border-slate-800 space-y-1.5 text-[11px] text-slate-400">
-          <p class="font-bold text-slate-200">সবাই একই স্টক লাইভ দেখতে পারবে:</p>
-          <p>• আপনার Firebase Realtime Database URL (<span class="font-mono text-indigo-300">https://ans-stock-default-rtdb.firebaseio.com</span>) কোডে ডিফল্ট হিসেবে সেট করা আছে।</p>
-          <p>• কেউ স্টক, নোট বা হিস্ট্রি চেঞ্জ করলে তা ক্লাউডে সেভ হবে এবং বাকি সবার পেজে অটোমেটিক লাইভ আপডেট হবে।</p>
+          <p class="font-bold text-slate-200">ফাস্ট ও সেফ লাইভ সিঙ্ক:</p>
+          <p>• এখন প্রতিটি স্টক পরিবর্তনের সময় পুরো রুমের বদলে শুধু ওই নির্দিষ্ট জুতার সাইজ ও কালার <b>PATCH</b> হয়। এতে রেসপন্স সুপার ফাস্ট থাকে এবং অন্য কারও এন্ট্রি মিস হয় না।</p>
           <p>• পুরনো ব্রাউজার স্টকের ডাটা ক্লাউডে পাঠাতে চাইলে <b>Push Local Data</b> চাপুন।</p>
         </div>
 
@@ -355,121 +320,6 @@
     </div>
   </div>
 
-  <!-- ================= TELEGRAM BOT MODAL ================= -->
-  <div id="telegram-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
-    <div class="bg-slate-900 border border-slate-700 rounded-xl w-full max-w-lg p-5 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="text-sm font-bold text-white flex items-center gap-2">
-          <i data-lucide="send" class="w-4 h-4 text-sky-400"></i>
-          <span>Telegram Stock Sync Bot</span>
-        </h3>
-        <button onclick="closeTelegramModal()" class="text-slate-400 hover:text-white">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <div class="space-y-3 text-xs">
-        <div class="p-3 rounded-lg bg-slate-950 border border-slate-800 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="font-semibold text-slate-300">Bot Inbox Link:</span>
-            <a href="https://web.telegram.org/a/#9222460841" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline font-medium">
-              Open Telegram Inbox ↗
-            </a>
-          </div>
-          <div class="flex items-center justify-between">
-            <span class="font-semibold text-slate-300">Status:</span>
-            <span id="tg-modal-status" class="text-amber-400 font-semibold">Checking...</span>
-          </div>
-          <div class="flex items-center justify-between">
-            <span class="font-semibold text-slate-300">Last Sync:</span>
-            <span id="tg-last-sync" class="text-slate-400">Never</span>
-          </div>
-        </div>
-
-        <div class="space-y-1.5">
-          <label class="block font-semibold text-slate-300">Bot Token:</label>
-          <input type="text" id="tg-token-input" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-sky-500">
-        </div>
-
-        <div class="space-y-1.5">
-          <label class="block font-semibold text-slate-300">আপনার Chat ID (বটে মেসেজ দিলে অটো আসবে বা লিখুন):</label>
-          <input type="text" id="tg-chat-id-input" placeholder="e.g. 123456789" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-sky-500">
-        </div>
-
-        <div class="flex items-center gap-2 pt-1">
-          <input type="checkbox" id="tg-poll-enabled" class="rounded bg-slate-950 border-slate-700 text-sky-500">
-          <label for="tg-poll-enabled" class="text-[11px] text-slate-300">এই ব্রাউজার থেকে Telegram Polling চালু রাখুন (একাধিক ডিভাইস থাকলে শুধু ১টিতে চালু রাখুন)</label>
-        </div>
-
-        <div class="p-3 rounded-lg bg-slate-950 border border-slate-800 space-y-1 text-[11px] text-slate-400">
-          <p class="font-bold text-slate-200">Telegram-এ যেভাবে মেসেজ পাঠাবেন:</p>
-          <p>• <span class="text-rose-400 font-mono">ANS-12, Black, 38</span> → ১ পিস স্টক কমবে (-1)</p>
-          <p>• <span class="text-rose-400 font-mono">ANS-12, Maroon, 37, -2</span> → ২ পিস স্টক কমবে (-2)</p>
-          <p>• <span class="text-emerald-400 font-mono">ANS-12, Black, 38, +5</span> → ৫ পিস স্টক বাড়বে (+5)</p>
-          <p>• <span class="text-sky-400 font-mono">stock ANS-12</span> → ডিজাইনের বর্তমান স্টক রিপ্লাই আসবে</p>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
-          <button onclick="saveTelegramSettings()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold">
-            Save Config
-          </button>
-          <div class="flex items-center gap-2">
-            <button onclick="syncTelegramUpdates(true)" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white rounded-lg text-xs font-bold flex items-center gap-1">
-              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-              <span>Sync Now</span>
-            </button>
-            <button onclick="sendTelegramTest()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold">
-              Send Test
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= ACTIVITY LOG DRAWER (SLIDE OVER) ================= -->
-  <div id="log-drawer" class="fixed inset-0 z-50 overflow-hidden pointer-events-none">
-    <div id="log-backdrop" onclick="toggleLogDrawer()" class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm opacity-0 transition-opacity duration-300 pointer-events-auto hidden"></div>
-    <div class="fixed inset-y-0 right-0 max-w-full flex pl-10">
-      <div id="log-panel" class="w-screen max-w-md bg-slate-900 border-l border-slate-800 shadow-2xl flex flex-col pointer-events-auto transform translate-x-full transition-transform duration-300 ease-in-out">
-        
-        <!-- Header -->
-        <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-950">
-          <div class="flex items-center gap-2">
-            <i data-lucide="history" class="w-5 h-5 text-amber-400"></i>
-            <h2 class="text-sm font-bold text-slate-100">স্টক আপডেট হিস্ট্রি (Activity Log)</h2>
-          </div>
-          <button onclick="toggleLogDrawer()" class="p-1 rounded text-slate-400 hover:text-white hover:bg-slate-800">
-            <i data-lucide="x" class="w-5 h-5"></i>
-          </button>
-        </div>
-
-        <!-- Undo Last Action Banner -->
-        <div class="p-3 bg-amber-500/10 border-b border-amber-500/20 flex items-center justify-between">
-          <span class="text-xs text-amber-300">ভুল এন্ট্রি হলে লাস্ট একশন আনডু করুন</span>
-          <button onclick="undoLastAction()" id="btn-undo" class="px-2.5 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded text-xs transition flex items-center gap-1 disabled:opacity-50">
-            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-            <span>Undo Last</span>
-          </button>
-        </div>
-
-        <!-- Log List -->
-        <div id="log-list" class="flex-1 overflow-y-auto p-4 space-y-2.5 text-xs">
-          <!-- Log items injected here -->
-        </div>
-
-        <!-- Footer -->
-        <div class="p-3 border-t border-slate-800 bg-slate-950 flex justify-between items-center">
-          <button onclick="clearActivityLog()" class="text-xs text-rose-400 hover:underline">
-            হিস্ট্রি ক্লিয়ার করুন
-          </button>
-          <span class="text-[11px] text-slate-500">স্বয়ংক্রিয়ভাবে সংরক্ষিত</span>
-        </div>
-
-      </div>
-    </div>
-  </div>
-
   <!-- ================= IMAGE UPLOAD / CHANGE MODAL ================= -->
   <div id="image-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
     <div class="bg-slate-900 border border-slate-700 rounded-xl w-full max-w-md p-5 space-y-4 shadow-2xl">
@@ -483,7 +333,6 @@
         </button>
       </div>
 
-      <!-- Current Image Preview -->
       <div class="flex justify-center">
         <div class="w-32 h-32 rounded-lg bg-slate-950 border border-slate-800 overflow-hidden flex items-center justify-center relative group">
           <img id="image-preview" src="" class="w-full h-full object-cover hidden">
@@ -494,7 +343,6 @@
         </div>
       </div>
 
-      <!-- Tab 1: File Upload -->
       <div class="space-y-2">
         <label class="block text-xs font-semibold text-slate-300">গ্যালারি / ডিভাইস থেকে ছবি আপলোড করুন:</label>
         <input type="file" id="image-file-input" accept="image/*" class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-rose-600 file:text-white hover:file:bg-rose-500 cursor-pointer">
@@ -502,7 +350,6 @@
 
       <div class="text-center text-xs text-slate-500 font-semibold">— অথবা —</div>
 
-      <!-- Tab 2: Image URL -->
       <div class="space-y-2">
         <label class="block text-xs font-semibold text-slate-300">ইন্টারনেট ছবির লিংক (URL):</label>
         <input type="url" id="image-url-input" placeholder="https://example.com/shoe-black.jpg" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-rose-500">
@@ -536,7 +383,6 @@
       </div>
 
       <div class="space-y-4 text-xs">
-        <!-- Export Box -->
         <div class="p-3 bg-slate-950 border border-slate-800 rounded-lg space-y-2">
           <h4 class="font-bold text-slate-200">১. ডাটা ব্যাকআপ ডাউনলোড করুন</h4>
           <p class="text-slate-400">আপনার সব স্টক এন্ট্রি, নোট ও ফেভারিট লিস্ট ব্যাকআপ ফাইল হিসেবে সেভ করে রাখুন।</p>
@@ -546,7 +392,6 @@
           </button>
         </div>
 
-        <!-- Import Box -->
         <div class="p-3 bg-slate-950 border border-slate-800 rounded-lg space-y-2">
           <h4 class="font-bold text-slate-200">২. ব্যাকআপ ফাইল রিস্টোর করুন</h4>
           <p class="text-slate-400">পূর্বে ডাউনলোড করা JSON ফাইল সিলেক্ট করে সমস্ত তথ্য পুনরুদ্ধার করুন।</p>
@@ -566,15 +411,13 @@
     </div>
   </div>
 
-  <!-- ================= JAVASCRIPT APP LOGIC ================= -->
+  <!-- ================= JAVASCRIPT APP LOGIC (OPTIMIZED) ================= -->
   <script>
     // --- 1. CONFIGURATION & DATA CONSTANTS ---
     const TOTAL_DESIGNS = 247;
     const SIZES = [35, 36, 37, 38, 39, 40, 41];
-    const DEFAULT_TG_TOKEN = '9222460841:AAHyVfwt8axtxmNkG7kw9s4xN8pS3uctsTI';
     const REPO_IMAGE_FOLDER = 'images';
 
-    // Default Favourites (pinned at the top in exact order)
     const DEFAULT_FAVOURITES = [
       'ANS-195', 'ANS-199', 'ANS-246', 'ANS-138', 'ANS-18', 'ANS-32', 'ANS-24',
       'ANS-28', 'ANS-33', 'ANS-41', 'ANS-247', 'ANS-183', 'ANS-114', 'ANS-120',
@@ -583,31 +426,28 @@
       'ANS-192', 'ANS-245', 'ANS-220'
     ];
 
-    // Firebase Realtime Database configuration
     const DEFAULT_CLOUD_URL = 'https://ans-stock-default-rtdb.firebaseio.com';
     const DEFAULT_CLOUD_ROOM = 'as_fashion_main';
 
-    // Requested 11 Colors with Swatch Display Styles
     const COLORS = [
-      { name: 'Black', hex: '#18181b', textColor: '#ffffff', border: false },
-      { name: 'Full white', hex: '#ffffff', textColor: '#0f172a', border: true },
-      { name: 'Off white', hex: '#fef3c7', textColor: '#0f172a', border: true },
-      { name: 'Pink', hex: '#f472b6', textColor: '#ffffff', border: false },
-      { name: 'Chocolate', hex: '#582f0e', textColor: '#ffffff', border: false },
-      { name: 'Maroon', hex: '#800000', textColor: '#ffffff', border: false },
-      { name: 'Green', hex: '#16a34a', textColor: '#ffffff', border: false },
-      { name: 'Red', hex: '#dc2626', textColor: '#ffffff', border: false },
-      { name: 'Mustard', hex: '#ca8a04', textColor: '#ffffff', border: false },
-      { name: 'Gold', hex: '#d97706', textColor: '#ffffff', border: false },
-      { name: 'Rose Gold', hex: '#b76e79', textColor: '#ffffff', border: false }
+      { name: 'Black', hex: '#18181b', border: false },
+      { name: 'Full white', hex: '#ffffff', border: true },
+      { name: 'Off white', hex: '#fef3c7', border: true },
+      { name: 'Pink', hex: '#f472b6', border: false },
+      { name: 'Chocolate', hex: '#582f0e', border: false },
+      { name: 'Maroon', hex: '#800000', border: false },
+      { name: 'Green', hex: '#16a34a', border: false },
+      { name: 'Red', hex: '#dc2626', border: false },
+      { name: 'Mustard', hex: '#ca8a04', border: false },
+      { name: 'Gold', hex: '#d97706', border: false },
+      { name: 'Rose Gold', hex: '#b76e79', border: false }
     ];
 
     // --- 2. GLOBAL APP STATE ---
     let stockData = {};
     let notesData = {};
     let favouritesData = [...DEFAULT_FAVOURITES];
-    let activityLogs = [];
-    let activeCardColors = {}; // Now tracks active Color tab per card
+    let activeCardColors = {};
     let cardMatrixViews = {};
 
     let cloudConfig = {
@@ -618,24 +458,22 @@
     let cloudEventSource = null;
     let cloudPollTimer = null;
     let isApplyingRemoteCloud = false;
-    let cloudWriteQueue = Promise.resolve();
     let lastCloudSnapshotJson = '';
 
-    let tgConfig = {
-      token: DEFAULT_TG_TOKEN,
-      chatId: '',
-      lastUpdateId: 0,
-      lastSync: null,
-      pollingEnabled: true
-    };
-    let tgPollTimer = null;
-    let isSyncingTelegram = false;
+    // Pending batched patches (prevents race conditions & keeps clicks instant)
+    let pendingStockPatches = {};   // key: "code|size|color" -> value (number or null)
+    let pendingNotePatches = {};    // key: "code" -> value (string or null)
+    let pendingFavSync = false;
+    let patchFlushTimer = null;
+    let localSaveTimer = null;
+    let kpiUpdateTimer = null;
 
     // Pagination & Search State
     let currentPage = 1;
     let pageSize = 24;
     let filteredCodes = [];
     let currentModalCode = null;
+    const imageUrlCache = {}; // cache resolved image URLs so cards re-render without probing again
 
     // --- 3. INDEXED DB SETUP FOR THUMBNAIL IMAGES ---
     let db = null;
@@ -652,10 +490,7 @@
           db = e.target.result;
           resolve(db);
         };
-        request.onerror = (e) => {
-          console.error('IndexedDB Error:', e);
-          resolve(null);
-        };
+        request.onerror = () => resolve(null);
       });
     }
 
@@ -663,9 +498,11 @@
       return new Promise((resolve) => {
         if (!db) return resolve(false);
         const tx = db.transaction('images', 'readwrite');
-        const store = tx.objectStore('images');
-        store.put(dataUrl, code);
-        tx.oncomplete = () => resolve(true);
+        tx.objectStore('images').put(dataUrl, code);
+        tx.oncomplete = () => {
+          imageUrlCache[code] = dataUrl;
+          resolve(true);
+        };
         tx.onerror = () => resolve(false);
       });
     }
@@ -674,8 +511,7 @@
       return new Promise((resolve) => {
         if (!db) return resolve(null);
         const tx = db.transaction('images', 'readonly');
-        const store = tx.objectStore('images');
-        const req = store.get(code);
+        const req = tx.objectStore('images').get(code);
         req.onsuccess = () => resolve(req.result || null);
         req.onerror = () => resolve(null);
       });
@@ -685,13 +521,18 @@
       return new Promise((resolve) => {
         if (!db) return resolve(false);
         const tx = db.transaction('images', 'readwrite');
-        const store = tx.objectStore('images');
-        store.delete(code);
-        tx.oncomplete = () => resolve(true);
+        tx.objectStore('images').delete(code);
+        tx.oncomplete = () => {
+          delete imageUrlCache[code];
+          resolve(true);
+        };
       });
     }
 
-    function getRepoImageCandidates(code) {
+    function resolveRepoImage(code) {
+      if (imageUrlCache[code] !== undefined) {
+        return Promise.resolve(imageUrlCache[code]);
+      }
       const lower = code.toLowerCase();
       const exts = ['jpg', 'jpeg', 'png', 'webp'];
       const candidates = [];
@@ -699,31 +540,28 @@
         candidates.push(`${REPO_IMAGE_FOLDER}/${code}.${ext}`);
         candidates.push(`${REPO_IMAGE_FOLDER}/${lower}.${ext}`);
       }
-      return candidates;
-    }
-
-    function resolveRepoImage(code) {
       return new Promise((resolve) => {
-        const candidates = getRepoImageCandidates(code);
         let idx = 0;
-
         function tryNext() {
           if (idx >= candidates.length) {
+            imageUrlCache[code] = null;
             resolve(null);
             return;
           }
           const url = candidates[idx++];
           const probe = new Image();
-          probe.onload = () => resolve(url);
+          probe.onload = () => {
+            imageUrlCache[code] = url;
+            resolve(url);
+          };
           probe.onerror = () => tryNext();
           probe.src = url;
         }
-
         tryNext();
       });
     }
 
-    // --- 4. INITIALIZATION & DATA LOADING ---
+    // --- 4. INITIALIZATION ---
     window.addEventListener('DOMContentLoaded', async () => {
       await initDB();
       loadFromLocalStorage();
@@ -731,7 +569,12 @@
       applyFilters();
       lucide.createIcons();
       initCloudSync();
-      startTelegramPolling();
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && cloudConfig.enabled) {
+          fetchCloudSnapshotOnce();
+        }
+      });
     });
 
     function loadFromLocalStorage() {
@@ -750,77 +593,64 @@
           favouritesData = [...DEFAULT_FAVOURITES];
         }
 
-        const savedLogs = localStorage.getItem('as_fashion_logs_v1');
-        if (savedLogs) activityLogs = JSON.parse(savedLogs);
-
-        const savedTg = localStorage.getItem('as_fashion_tg_v1');
-        if (savedTg) {
-          tgConfig = { ...tgConfig, ...JSON.parse(savedTg) };
-        }
-        if (!tgConfig.token) tgConfig.token = DEFAULT_TG_TOKEN;
-
         const savedCloud = localStorage.getItem('as_fashion_cloud_v1');
         if (savedCloud) {
           cloudConfig = { ...cloudConfig, ...JSON.parse(savedCloud) };
         }
-        if (!cloudConfig.dbUrl) {
-          cloudConfig.dbUrl = DEFAULT_CLOUD_URL;
-        }
-        if (!cloudConfig.room) {
-          cloudConfig.room = DEFAULT_CLOUD_ROOM;
-        }
-        if (cloudConfig.enabled === undefined || cloudConfig.enabled === null) {
-          cloudConfig.enabled = true;
-        }
+        if (!cloudConfig.dbUrl) cloudConfig.dbUrl = DEFAULT_CLOUD_URL;
+        if (!cloudConfig.room) cloudConfig.room = DEFAULT_CLOUD_ROOM;
+        if (cloudConfig.enabled === undefined || cloudConfig.enabled === null) cloudConfig.enabled = true;
       } catch (err) {
         console.error('Error loading localStorage:', err);
       }
-      updateLogBadge();
-      updateTelegramStatusUI();
       updateCloudStatusUI();
     }
 
-    function saveToLocalStorage(pushCloud = true) {
-      try {
-        localStorage.setItem('as_fashion_stock_v1', JSON.stringify(stockData));
-        localStorage.setItem('as_fashion_notes_v1', JSON.stringify(notesData));
-        localStorage.setItem('as_fashion_favs_v1', JSON.stringify(favouritesData));
-        localStorage.setItem('as_fashion_logs_v1', JSON.stringify(activityLogs));
-        localStorage.setItem('as_fashion_tg_v1', JSON.stringify(tgConfig));
-        localStorage.setItem('as_fashion_cloud_v1', JSON.stringify(cloudConfig));
-      } catch (err) {
-        console.error('Error saving localStorage:', err);
-      }
-      updateKPIs();
-      updateLogBadge();
-      if (pushCloud && !isApplyingRemoteCloud) {
-        return syncStateToCloud();
-      }
-      return Promise.resolve();
+    function scheduleLocalSave() {
+      clearTimeout(localSaveTimer);
+      localSaveTimer = setTimeout(() => {
+        try {
+          localStorage.setItem('as_fashion_stock_v1', JSON.stringify(stockData));
+          localStorage.setItem('as_fashion_notes_v1', JSON.stringify(notesData));
+          localStorage.setItem('as_fashion_favs_v1', JSON.stringify(favouritesData));
+          localStorage.setItem('as_fashion_cloud_v1', JSON.stringify(cloudConfig));
+        } catch (err) {
+          console.error('Error saving localStorage:', err);
+        }
+      }, 150);
     }
 
-    // --- FAVOURITES HELPERS ---
+    function scheduleKPIUpdate() {
+      clearTimeout(kpiUpdateTimer);
+      kpiUpdateTimer = setTimeout(updateKPIs, 80);
+    }
+
+    // --- FAVOURITES ---
     function isFavourite(code) {
       return favouritesData.includes(code);
     }
 
     function toggleFavourite(code) {
       const idx = favouritesData.indexOf(code);
-      if (idx === -1) {
-        favouritesData.push(code);
-      } else {
-        favouritesData.splice(idx, 1);
-      }
-      saveToLocalStorage(true);
+      if (idx === -1) favouritesData.push(code);
+      else favouritesData.splice(idx, 1);
+
+      scheduleLocalSave();
+      queueCloudFavSync();
       applyFilters();
     }
 
-    // --- 5. SHARED CLOUD SYNC (FIREBASE REALTIME DB REST + SSE + FALLBACK POLL) ---
-    function getCloudEndpoint() {
+    // --- 5. FAST ATOMIC / PATCH CLOUD SYNC (NO FULL-ROOM OVERWRITE) ---
+    function getRoomBaseUrl() {
       if (!cloudConfig.enabled || !cloudConfig.dbUrl) return null;
       const cleanUrl = cloudConfig.dbUrl.trim().replace(/\/+$/, '');
       const room = encodeURIComponent((cloudConfig.room || DEFAULT_CLOUD_ROOM).trim());
-      return `${cleanUrl}/rooms/${room}.json`;
+      return `${cleanUrl}/rooms/${room}`;
+    }
+
+    function getCloudEndpoint() {
+      const base = getRoomBaseUrl();
+      return base ? `${base}.json` : null;
     }
 
     function updateCloudStatusUI(stateText = null, colorClass = null, errorDetail = '') {
@@ -837,14 +667,17 @@
         return;
       }
 
-      const label = stateText || 'Live Team Sync';
+      const label = stateText || 'Live Fast Sync';
       const isError = label.toLowerCase().includes('error');
-      if (dot) dot.className = `w-1.5 h-1.5 rounded-full ${colorClass || (isError ? 'bg-rose-400' : 'bg-emerald-400')}`;
+      const isSyncing = label.toLowerCase().includes('saving');
+      if (dot) dot.className = `w-1.5 h-1.5 rounded-full ${colorClass || (isError ? 'bg-rose-400' : isSyncing ? 'bg-sky-400 animate-pulse' : 'bg-emerald-400')}`;
       if (textEl) textEl.textContent = label;
       if (badge) {
         badge.className = isError
           ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30'
-          : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+          : isSyncing
+            ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30'
+            : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
       }
 
       if (hintEl) {
@@ -867,108 +700,149 @@
       document.getElementById('cloud-modal').classList.add('hidden');
     }
 
-    function getComparableStateSignature(payload) {
-      return JSON.stringify({
-        stockData: payload.stockData || {},
-        notesData: payload.notesData || {},
-        favouritesData: Array.isArray(payload.favouritesData) ? payload.favouritesData : DEFAULT_FAVOURITES,
-        activityLogs: payload.activityLogs || [],
-        tgChatId: (payload.tgConfig && payload.tgConfig.chatId) || '',
-        tgLastUpdateId: (payload.tgConfig && payload.tgConfig.lastUpdateId) || 0
-      });
+    function queueCloudStockPatch(code, size, colorName, value) {
+      if (isApplyingRemoteCloud || !getRoomBaseUrl()) return;
+      const key = `${code}|${size}|${colorName}`;
+      pendingStockPatches[key] = value === 0 ? null : value;
+      schedulePatchFlush();
+    }
+
+    function queueCloudNotePatch(code, noteText) {
+      if (isApplyingRemoteCloud || !getRoomBaseUrl()) return;
+      pendingNotePatches[code] = noteText ? noteText : null;
+      schedulePatchFlush();
+    }
+
+    function queueCloudFavSync() {
+      if (isApplyingRemoteCloud || !getRoomBaseUrl()) return;
+      pendingFavSync = true;
+      schedulePatchFlush();
+    }
+
+    function schedulePatchFlush() {
+      updateCloudStatusUI('Saving...', 'bg-sky-400 animate-pulse', '');
+      clearTimeout(patchFlushTimer);
+      patchFlushTimer = setTimeout(flushCloudPatches, 200);
+    }
+
+    async function flushCloudPatches() {
+      const base = getRoomBaseUrl();
+      if (!base) return;
+
+      const stockBatch = { ...pendingStockPatches };
+      const noteBatch = { ...pendingNotePatches };
+      const doFav = pendingFavSync;
+
+      pendingStockPatches = {};
+      pendingNotePatches = {};
+      pendingFavSync = false;
+
+      const patchBody = {};
+      for (const [k, val] of Object.entries(stockBatch)) {
+        const [code, size, color] = k.split('|');
+        patchBody[`stockData/${code}/${size}/${color}`] = val;
+      }
+      for (const [code, note] of Object.entries(noteBatch)) {
+        patchBody[`notesData/${code}`] = note;
+      }
+      if (doFav) {
+        patchBody['favouritesData'] = favouritesData;
+      }
+      if (Object.keys(patchBody).length === 0) return;
+
+      patchBody['updatedAt'] = Date.now();
+
+      try {
+        const res = await fetch(`${base}.json`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(patchBody)
+        });
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          throw new Error(`HTTP ${res.status}: ${errText || 'Permission or URL issue'}`);
+        }
+        updateCloudStatusUI('Live Fast Sync', 'bg-emerald-400', '');
+      } catch (err) {
+        console.error('Cloud PATCH error:', err);
+        // Re-queue failed items so nothing is lost
+        Object.assign(pendingStockPatches, stockBatch);
+        Object.assign(pendingNotePatches, noteBatch);
+        if (doFav) pendingFavSync = true;
+        updateCloudStatusUI(
+          'Sync Error',
+          'bg-rose-400',
+          `Cloud Sync Error: ${err.message}. আবার চেষ্টা করতে ইন্টারনেট চেক করুন।`
+        );
+      }
+    }
+
+    async function pushFullLocalToCloud() {
+      const endpoint = getCloudEndpoint();
+      if (!endpoint) return;
+      updateCloudStatusUI('Saving...', 'bg-sky-400 animate-pulse', '');
+      const payload = {
+        stockData,
+        notesData,
+        favouritesData,
+        updatedAt: Date.now()
+      };
+      try {
+        const res = await fetch(endpoint, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        lastCloudSnapshotJson = JSON.stringify({ stockData, notesData, favouritesData });
+        updateCloudStatusUI('Live Fast Sync', 'bg-emerald-400', '');
+      } catch (err) {
+        console.error('Full push error:', err);
+        updateCloudStatusUI('Sync Error', 'bg-rose-400', `Cloud Push Error: ${err.message}`);
+      }
     }
 
     function applyRemotePayload(payload) {
       if (!payload || typeof payload !== 'object') return;
-      const incomingSig = getComparableStateSignature(payload);
-      if (incomingSig === lastCloudSnapshotJson) return;
+      // Don't overwrite local optimistic edits that are still waiting to flush
+      if (Object.keys(pendingStockPatches).length > 0 || Object.keys(pendingNotePatches).length > 0 || pendingFavSync) {
+        return;
+      }
+
+      const incomingStock = payload.stockData && typeof payload.stockData === 'object' ? payload.stockData : {};
+      const incomingNotes = payload.notesData && typeof payload.notesData === 'object' ? payload.notesData : {};
+      const incomingFavs = Array.isArray(payload.favouritesData) ? payload.favouritesData : favouritesData;
+
+      const sig = JSON.stringify({ stockData: incomingStock, notesData: incomingNotes, favouritesData: incomingFavs });
+      if (sig === lastCloudSnapshotJson) return;
 
       isApplyingRemoteCloud = true;
       try {
-        stockData = payload.stockData && typeof payload.stockData === 'object' ? payload.stockData : {};
-        notesData = payload.notesData && typeof payload.notesData === 'object' ? payload.notesData : {};
-        if (Array.isArray(payload.favouritesData)) {
-          favouritesData = payload.favouritesData;
-        }
-        activityLogs = Array.isArray(payload.activityLogs) ? payload.activityLogs : [];
-        if (payload.tgConfig) {
-          tgConfig.chatId = payload.tgConfig.chatId || tgConfig.chatId;
-          if (typeof payload.tgConfig.lastUpdateId === 'number' && payload.tgConfig.lastUpdateId > tgConfig.lastUpdateId) {
-            tgConfig.lastUpdateId = payload.tgConfig.lastUpdateId;
-          }
-        }
-        lastCloudSnapshotJson = incomingSig;
-        saveToLocalStorage(false);
+        stockData = incomingStock;
+        notesData = incomingNotes;
+        favouritesData = incomingFavs;
+        lastCloudSnapshotJson = sig;
+        scheduleLocalSave();
         applyFilters();
-        renderLogList();
-        updateTelegramStatusUI();
       } finally {
         isApplyingRemoteCloud = false;
       }
     }
 
-    function syncStateToCloud() {
-      const endpoint = getCloudEndpoint();
-      if (!endpoint) return Promise.resolve();
-
-      const payload = {
-        stockData,
-        notesData,
-        favouritesData,
-        activityLogs,
-        tgConfig: {
-          chatId: tgConfig.chatId,
-          lastUpdateId: tgConfig.lastUpdateId
-        },
-        updatedAt: Date.now()
-      };
-
-      const nextSig = getComparableStateSignature(payload);
-
-      cloudWriteQueue = cloudWriteQueue.then(async () => {
-        try {
-          const res = await fetch(endpoint, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (!res.ok) {
-            const errText = await res.text().catch(() => '');
-            throw new Error(`HTTP ${res.status}: ${errText || 'Permission or URL issue'}`);
-          }
-          lastCloudSnapshotJson = nextSig;
-          updateCloudStatusUI('Live Team Sync', 'bg-emerald-400', '');
-        } catch (err) {
-          console.error('Cloud push error:', err);
-          updateCloudStatusUI(
-            'Sync Error',
-            'bg-rose-400',
-            `Cloud Sync Error: ${err.message}. Firebase Realtime Database Rules-এ .read ও .write true আছে কি না এবং URL সঠিক কি না চেক করুন।`
-          );
-        }
-      });
-
-      return cloudWriteQueue;
-    }
-
     async function pushLocalToCloud() {
-      const urlVal = document.getElementById('cloud-db-url-input').value.trim() || DEFAULT_CLOUD_URL;
-      const roomVal = document.getElementById('cloud-room-input').value.trim() || DEFAULT_CLOUD_ROOM;
-      cloudConfig.dbUrl = urlVal;
-      cloudConfig.room = roomVal;
+      cloudConfig.dbUrl = document.getElementById('cloud-db-url-input').value.trim() || DEFAULT_CLOUD_URL;
+      cloudConfig.room = document.getElementById('cloud-room-input').value.trim() || DEFAULT_CLOUD_ROOM;
       cloudConfig.enabled = true;
-      await saveToLocalStorage(false);
-      await syncStateToCloud();
+      scheduleLocalSave();
+      await pushFullLocalToCloud();
       initCloudSync();
     }
 
     async function saveAndConnectCloud() {
-      const urlVal = document.getElementById('cloud-db-url-input').value.trim() || DEFAULT_CLOUD_URL;
-      const roomVal = document.getElementById('cloud-room-input').value.trim() || DEFAULT_CLOUD_ROOM;
-      cloudConfig.dbUrl = urlVal;
-      cloudConfig.room = roomVal;
+      cloudConfig.dbUrl = document.getElementById('cloud-db-url-input').value.trim() || DEFAULT_CLOUD_URL;
+      cloudConfig.room = document.getElementById('cloud-room-input').value.trim() || DEFAULT_CLOUD_ROOM;
       cloudConfig.enabled = true;
-      await saveToLocalStorage(false);
+      scheduleLocalSave();
       initCloudSync();
       closeCloudModal();
     }
@@ -979,7 +853,7 @@
       cloudConfig.enabled = true;
       document.getElementById('cloud-db-url-input').value = DEFAULT_CLOUD_URL;
       document.getElementById('cloud-room-input').value = DEFAULT_CLOUD_ROOM;
-      saveToLocalStorage(false);
+      scheduleLocalSave();
       initCloudSync();
     }
 
@@ -988,29 +862,19 @@
       if (!endpoint) return;
       try {
         const res = await fetch(`${endpoint}?t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (data && typeof data === 'object') {
           applyRemotePayload(data);
-        } else {
-          const currentLocalHasData =
-            Object.keys(stockData).length > 0 ||
-            Object.keys(notesData).length > 0 ||
-            activityLogs.length > 0;
-          if (currentLocalHasData) {
-            await syncStateToCloud();
-          }
+        } else if (Object.keys(stockData).length > 0 || Object.keys(notesData).length > 0) {
+          await pushFullLocalToCloud();
         }
-        updateCloudStatusUI('Live Team Sync', 'bg-emerald-400', '');
+        if (Object.keys(pendingStockPatches).length === 0) {
+          updateCloudStatusUI('Live Fast Sync', 'bg-emerald-400', '');
+        }
       } catch (err) {
         console.error('Cloud fetch error:', err);
-        updateCloudStatusUI(
-          'Sync Error',
-          'bg-rose-400',
-          `Cloud Fetch Error: ${err.message}. Firebase Rules-এ .read: true, .write: true দেওয়া আছে কি না চেক করুন।`
-        );
+        updateCloudStatusUI('Sync Error', 'bg-rose-400', `Cloud Fetch Error: ${err.message}`);
       }
     }
 
@@ -1034,22 +898,24 @@
 
       try {
         cloudEventSource = new EventSource(endpoint);
-        cloudEventSource.addEventListener('put', () => {
-          fetchCloudSnapshotOnce();
-        });
-        cloudEventSource.addEventListener('patch', () => {
-          fetchCloudSnapshotOnce();
-        });
+        let sseDebounce = null;
+        const handleSSE = () => {
+          clearTimeout(sseDebounce);
+          sseDebounce = setTimeout(() => fetchCloudSnapshotOnce(), 250);
+        };
+        cloudEventSource.addEventListener('put', handleSSE);
+        cloudEventSource.addEventListener('patch', handleSSE);
       } catch (err) {
         console.error('EventSource error:', err);
       }
 
+      // Gentle fallback poll (15s, paused when tab is hidden)
       cloudPollTimer = setInterval(() => {
-        fetchCloudSnapshotOnce();
-      }, 4000);
+        if (!document.hidden) fetchCloudSnapshotOnce();
+      }, 15000);
     }
 
-    // Render static color legend bar
+    // --- COLOR LEGEND ---
     function renderColorLegend() {
       const container = document.getElementById('color-legend-container');
       container.innerHTML = COLORS.map(c => `
@@ -1062,16 +928,13 @@
 
     // --- 6. STOCK GET/SET HELPERS ---
     function getStock(code, size, colorName) {
-      if (stockData[code] && stockData[code][size] && stockData[code][size][colorName] !== undefined) {
-        return stockData[code][size][colorName];
-      }
-      return 0;
+      return (stockData[code] && stockData[code][size] && stockData[code][size][colorName] !== undefined)
+        ? stockData[code][size][colorName]
+        : 0;
     }
 
-    function setStock(code, size, colorName, value, recordLog = true, source = 'UI') {
-      const numVal = Math.max(0, parseInt(value) || 0);
-      const prevVal = getStock(code, size, colorName);
-
+    function setStock(code, size, colorName, value) {
+      const numVal = Math.max(0, parseInt(value, 10) || 0);
       if (!stockData[code]) stockData[code] = {};
       if (!stockData[code][size]) stockData[code][size] = {};
 
@@ -1081,19 +944,9 @@
         stockData[code][size][colorName] = numVal;
       }
 
-      if (recordLog && prevVal !== numVal) {
-        addLogEntry({
-          code,
-          size,
-          color: colorName,
-          change: numVal - prevVal,
-          prevVal,
-          newVal: numVal,
-          source
-        });
-      }
-
-      saveToLocalStorage(true);
+      scheduleLocalSave();
+      queueCloudStockPatch(code, size, colorName, numVal);
+      scheduleKPIUpdate();
       return numVal;
     }
 
@@ -1108,16 +961,6 @@
       return total;
     }
 
-    function getSizeTotalStock(code, size) {
-      if (!stockData[code] || !stockData[code][size]) return 0;
-      let total = 0;
-      for (const col in stockData[code][size]) {
-        total += stockData[code][size][col] || 0;
-      }
-      return total;
-    }
-
-    // Total stock for a specific color across all sizes
     function getColorTotalStock(code, colorName) {
       if (!stockData[code]) return 0;
       let total = 0;
@@ -1129,125 +972,23 @@
       return total;
     }
 
-    // --- 7. LOGGING & UNDO ---
-    function addLogEntry(entry) {
-      entry.id = Date.now() + Math.random().toString(36).substr(2, 4);
-      entry.timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      activityLogs.unshift(entry);
-      if (activityLogs.length > 50) activityLogs.pop();
-      renderLogList();
-    }
-
-    function updateLogBadge() {
-      const badge = document.getElementById('log-count-badge');
-      if (badge) badge.textContent = activityLogs.length;
-    }
-
-    function undoLastAction() {
-      if (activityLogs.length === 0) return;
-      const last = activityLogs.shift();
-      setStock(last.code, last.size, last.color, last.prevVal, false);
-      saveToLocalStorage(true);
-      renderLogList();
-      renderCurrentPageCards();
-    }
-
-    function clearActivityLog() {
-      if (confirm('আপনি কি নিশ্চিত যে সব অ্যাক্টিভিটি হিস্ট্রি ক্লিয়ার করতে চান?')) {
-        activityLogs = [];
-        saveToLocalStorage(true);
-        renderLogList();
-      }
-    }
-
-    function toggleLogDrawer() {
-      const backdrop = document.getElementById('log-backdrop');
-      const panel = document.getElementById('log-panel');
-      const isHidden = backdrop.classList.contains('hidden');
-
-      if (isHidden) {
-        backdrop.classList.remove('hidden');
-        setTimeout(() => {
-          backdrop.classList.remove('opacity-0');
-          panel.classList.remove('translate-x-full');
-        }, 10);
-        renderLogList();
-      } else {
-        backdrop.classList.add('opacity-0');
-        panel.classList.add('translate-x-full');
-        setTimeout(() => {
-          backdrop.classList.add('hidden');
-        }, 300);
-      }
-    }
-
-    function renderLogList() {
-      const listContainer = document.getElementById('log-list');
-      const btnUndo = document.getElementById('btn-undo');
-      
-      if (btnUndo) btnUndo.disabled = activityLogs.length === 0;
-
-      if (activityLogs.length === 0) {
-        listContainer.innerHTML = `
-          <div class="text-center py-12 text-slate-500">
-            <i data-lucide="inbox" class="w-8 h-8 mx-auto mb-2 opacity-50"></i>
-            <p>এখনো কোনো স্টক আপডেট হিস্ট্রি নেই</p>
-          </div>
-        `;
-        lucide.createIcons();
-        return;
-      }
-
-      listContainer.innerHTML = activityLogs.map(log => {
-        const isPlus = log.change > 0;
-        const colorObj = COLORS.find(c => c.name === log.color) || { hex: '#94a3b8' };
-        return `
-          <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between">
-            <div class="space-y-0.5">
-              <div class="flex items-center gap-2">
-                <span class="font-bold text-slate-200">${log.code}</span>
-                <span class="px-1.5 py-0.2 text-[10px] bg-slate-800 text-slate-300 rounded font-semibold">Sz ${log.size}</span>
-                <span class="inline-flex items-center gap-1 text-[11px] text-slate-400">
-                  <span class="w-2 h-2 rounded-full" style="background-color: ${colorObj.hex}"></span>
-                  ${log.color}
-                </span>
-                ${log.source === 'TG' ? '<span class="px-1.5 py-0.2 text-[9px] bg-sky-500/20 text-sky-300 rounded font-bold">TG</span>' : ''}
-              </div>
-              <div class="text-[10px] text-slate-500">
-                ${log.timestamp} • পূর্বের স্টক: ${log.prevVal} ➔ নতুন: ${log.newVal}
-              </div>
-            </div>
-            <div class="font-bold text-sm ${isPlus ? 'text-emerald-400' : 'text-rose-400'}">
-              ${isPlus ? '+' + log.change : log.change}
-            </div>
-          </div>
-        `;
-      }).join('');
-      lucide.createIcons();
-    }
-
-    // --- 8. FILTERING, SORTING & SEARCH LOGIC ---
+    // --- 7. FILTERING, SORTING & SEARCH ---
     function applyFilters() {
       const query = document.getElementById('search-input').value.trim().toLowerCase();
       const stockStatus = document.getElementById('filter-stock-status').value;
       const selectedColor = document.getElementById('filter-color').value;
 
       filteredCodes = [];
-
       for (let i = 1; i <= TOTAL_DESIGNS; i++) {
         const code = `ANS-${i}`;
         const note = (notesData[code] || '').toLowerCase();
         const totalStock = getDesignTotalStock(code);
         const fav = isFavourite(code);
 
-        let matchesText = false;
-        if (!query) {
-          matchesText = true;
-        } else {
+        let matchesText = !query;
+        if (!matchesText) {
           const numOnly = query.replace('ans-', '').replace('ans', '').trim();
-          if (code.toLowerCase().includes(query) || note.includes(query) || (numOnly && i.toString() === numOnly)) {
-            matchesText = true;
-          }
+          matchesText = code.toLowerCase().includes(query) || note.includes(query) || (numOnly && i.toString() === numOnly);
         }
         if (!matchesText) continue;
 
@@ -1272,20 +1013,13 @@
         filteredCodes.push(code);
       }
 
-      // Sort: Favourites ALWAYS first (preserving favouritesData / DEFAULT_FAVOURITES order), then numeric ANS order
       filteredCodes.sort((a, b) => {
         const aIdx = favouritesData.indexOf(a);
         const bIdx = favouritesData.indexOf(b);
-        const aFav = aIdx !== -1;
-        const bFav = bIdx !== -1;
-
-        if (aFav && bFav) return aIdx - bIdx;
-        if (aFav) return -1;
-        if (bFav) return 1;
-
-        const aNum = parseInt(a.replace('ANS-', ''), 10);
-        const bNum = parseInt(b.replace('ANS-', ''), 10);
-        return aNum - bNum;
+        if (aIdx !== -1 && bIdx !== -1) return aIdx - bIdx;
+        if (aIdx !== -1) return -1;
+        if (bIdx !== -1) return 1;
+        return parseInt(a.replace('ANS-', ''), 10) - parseInt(b.replace('ANS-', ''), 10);
       });
 
       const maxPage = Math.max(1, Math.ceil(filteredCodes.length / pageSize));
@@ -1294,16 +1028,15 @@
       updateKPIs();
     }
 
+    let searchDebounceTimer = null;
     function handleSearchInput() {
       const val = document.getElementById('search-input').value;
-      const clearBtn = document.getElementById('search-clear-btn');
-      if (val) {
-        clearBtn.classList.remove('hidden');
-      } else {
-        clearBtn.classList.add('hidden');
-      }
-      currentPage = 1;
-      applyFilters();
+      document.getElementById('search-clear-btn').classList.toggle('hidden', !val);
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => {
+        currentPage = 1;
+        applyFilters();
+      }, 120);
     }
 
     function clearSearch() {
@@ -1314,13 +1047,12 @@
     }
 
     function jumpToCode() {
-      const val = parseInt(document.getElementById('jump-code-input').value);
+      const val = parseInt(document.getElementById('jump-code-input').value, 10);
       if (!val || val < 1 || val > TOTAL_DESIGNS) {
         alert(`১ থেকে ${TOTAL_DESIGNS} এর মধ্যে একটি সঠিক নম্বর দিন`);
         return;
       }
       const targetCode = `ANS-${val}`;
-      
       document.getElementById('search-input').value = '';
       document.getElementById('filter-stock-status').value = 'all';
       document.getElementById('filter-color').value = 'all';
@@ -1330,27 +1062,24 @@
       if (index !== -1) {
         currentPage = Math.floor(index / pageSize) + 1;
         renderCurrentPageCards();
-
         setTimeout(() => {
           const cardElem = document.getElementById(`card-${targetCode}`);
           if (cardElem) {
             cardElem.scrollIntoView({ behavior: 'smooth', block: 'center' });
             cardElem.classList.add('ring-2', 'ring-rose-500', 'shadow-rose-900/50');
-            setTimeout(() => {
-              cardElem.classList.remove('ring-2', 'ring-rose-500', 'shadow-rose-900/50');
-            }, 2500);
+            setTimeout(() => cardElem.classList.remove('ring-2', 'ring-rose-500', 'shadow-rose-900/50'), 2000);
           }
-        }, 100);
+        }, 60);
       }
     }
 
     function changePageSize() {
-      pageSize = parseInt(document.getElementById('page-size-select').value);
+      pageSize = parseInt(document.getElementById('page-size-select').value, 10);
       currentPage = 1;
       renderCurrentPageCards();
     }
 
-    // --- 9. CARD RENDERING & UI GENERATION ---
+    // --- 8. CARD RENDERING ---
     function renderCurrentPageCards() {
       const grid = document.getElementById('cards-grid');
       const totalFiltered = filteredCodes.length;
@@ -1361,9 +1090,7 @@
             <i data-lucide="search-x" class="w-12 h-12 text-slate-500 mx-auto mb-3"></i>
             <h3 class="text-base font-bold text-slate-200">কোনো ডিজাইন পাওয়া যায়নি!</h3>
             <p class="text-xs text-slate-400 mt-1">আপনার ফিল্টার বা সার্চ কিওয়ার্ড পরিবর্তন করে পুনরায় চেষ্টা করুন।</p>
-            <button onclick="clearSearch()" class="mt-4 px-4 py-2 bg-rose-600 text-white rounded-lg text-xs font-bold">
-              সার্চ রিসেট করুন
-            </button>
+            <button onclick="clearSearch()" class="mt-4 px-4 py-2 bg-rose-600 text-white rounded-lg text-xs font-bold">সার্চ রিসেট করুন</button>
           </div>
         `;
         renderPaginationControls(0);
@@ -1398,24 +1125,17 @@
       }
 
       return `
-        <div id="card-${code}" class="bg-slate-900 border ${fav ? 'border-amber-500/40 ring-1 ring-amber-500/20' : 'border-slate-800 hover:border-slate-700'} rounded-xl overflow-hidden flex flex-col transition-all duration-200 shadow-md">
-          
-          <!-- Card Header & Image Bar -->
+        <div id="card-${code}" class="bg-slate-900 border ${fav ? 'border-amber-500/40 ring-1 ring-amber-500/20' : 'border-slate-800 hover:border-slate-700'} rounded-xl overflow-hidden flex flex-col transition-all duration-150 shadow-md">
           <div class="p-3 bg-slate-950 border-b border-slate-800 flex items-start gap-3">
-            
-            <!-- Thumbnail Box -->
             <div class="relative w-16 h-16 rounded-lg bg-slate-900 border border-slate-800 overflow-hidden flex-shrink-0 group cursor-pointer" onclick="openImageModal('${code}')">
               <img id="thumb-${code}" src="" class="w-full h-full object-cover hidden">
               <div id="thumb-placeholder-${code}" class="w-full h-full flex flex-col items-center justify-center p-1 text-center bg-slate-900">
                 <i data-lucide="footprints" class="w-5 h-5 text-slate-600 mb-0.5"></i>
                 <span class="text-[9px] text-slate-500 font-semibold leading-tight">Click Image</span>
               </div>
-              <div class="absolute inset-0 bg-slate-950/70 flex items-center justify-center opacity-0 group-hover:opacity-100 transition text-[10px] text-rose-300 font-bold">
-                Change
-              </div>
+              <div class="absolute inset-0 bg-slate-950/70 flex items-center justify-center opacity-0 group-hover:opacity-100 transition text-[10px] text-rose-300 font-bold">Change</div>
             </div>
 
-            <!-- Code, Favourite, Note & Stock Badge -->
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-1">
                 <div class="flex items-center gap-1.5 min-w-0">
@@ -1424,31 +1144,18 @@
                 </div>
                 <div class="flex items-center gap-1.5 flex-shrink-0">
                   ${statusBadgeHtml}
-                  <button
-                    onclick="toggleFavourite('${code}')"
-                    title="${fav ? 'Remove from Favourite' : 'Add to Favourite (Pin to Top)'}"
-                    class="p-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 transition flex items-center justify-center"
-                  >
+                  <button onclick="toggleFavourite('${code}')" title="${fav ? 'Remove from Favourite' : 'Add to Favourite'}" class="p-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 transition flex items-center justify-center">
                     <i data-lucide="heart" class="w-3.5 h-3.5 ${fav ? 'fill-rose-500 text-rose-500' : 'text-slate-500 hover:text-rose-400'}"></i>
                   </button>
                 </div>
               </div>
               
-              <!-- Editable Custom Note -->
               <div class="mt-1 flex items-center gap-1">
-                <input 
-                  type="text" 
-                  value="${escapeHtml(note)}" 
-                  placeholder="নোট/মডেল নাম..." 
-                  onchange="updateNote('${code}', this.value)"
-                  class="w-full bg-transparent text-xs text-slate-300 placeholder-slate-600 focus:bg-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-700 px-1 py-0.5 rounded border border-transparent hover:border-slate-800 transition"
-                >
+                <input type="text" value="${escapeHtml(note)}" placeholder="নোট/মডেল নাম..." onchange="updateNote('${code}', this.value)" class="w-full bg-transparent text-xs text-slate-300 placeholder-slate-600 focus:bg-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-700 px-1 py-0.5 rounded border border-transparent hover:border-slate-800 transition">
               </div>
             </div>
-
           </div>
 
-          <!-- Color Selector Tabs (Replaced Size Tabs) -->
           <div class="p-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-1">
             <div class="flex items-center gap-1 overflow-x-auto pb-1">
               ${COLORS.map(color => {
@@ -1456,16 +1163,7 @@
                 const isActive = color.name === activeColor && !isMatrixView;
                 const hasStock = colTotal > 0;
                 return `
-                  <button 
-                    onclick="selectCardColor('${code}', '${color.name}')"
-                    class="px-2 py-1 rounded text-[11px] font-semibold flex items-center gap-1.5 whitespace-nowrap flex-shrink-0 transition ${
-                      isActive 
-                        ? 'bg-rose-600 text-white shadow-sm' 
-                        : hasStock 
-                          ? 'bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700' 
-                          : 'bg-slate-950 text-slate-500 hover:text-slate-300 border border-slate-800/80'
-                    }"
-                  >
+                  <button onclick="selectCardColor('${code}', '${color.name}')" class="px-2 py-1 rounded text-[11px] font-semibold flex items-center gap-1.5 whitespace-nowrap flex-shrink-0 transition ${isActive ? 'bg-rose-600 text-white shadow-sm' : hasStock ? 'bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700' : 'bg-slate-950 text-slate-500 hover:text-slate-300 border border-slate-800/80'}">
                     <span class="w-2.5 h-2.5 rounded-full flex-shrink-0 ${color.border ? 'swatch-border' : ''}" style="background-color: ${color.hex}"></span>
                     <span>${color.name}</span>
                     <span class="text-[10px] opacity-80 ${isActive ? 'text-white' : hasStock ? 'text-emerald-400' : 'text-slate-600'}">(${colTotal})</span>
@@ -1474,21 +1172,14 @@
               }).join('')}
             </div>
 
-            <!-- Matrix View Toggle Button -->
-            <button 
-              onclick="toggleCardMatrix('${code}')"
-              title="সব সাইজ ও কালার একসাথে দেখুন"
-              class="p-1.5 rounded text-xs font-semibold flex-shrink-0 ${isMatrixView ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400 hover:text-white'} transition"
-            >
+            <button onclick="toggleCardMatrix('${code}')" title="সব সাইজ ও কালার একসাথে দেখুন" class="p-1.5 rounded text-xs font-semibold flex-shrink-0 ${isMatrixView ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400 hover:text-white'} transition">
               <i data-lucide="grid" class="w-3.5 h-3.5"></i>
             </button>
           </div>
 
-          <!-- Size Control Section (Replaced Color Control List) -->
           <div class="p-3 flex-1 bg-slate-900 space-y-2">
             ${isMatrixView ? renderCardMatrixHtml(code) : renderCardSingleColorSizesHtml(code, activeColor)}
           </div>
-
         </div>
       `;
     }
@@ -1508,40 +1199,15 @@
             const currentStock = getStock(code, size, colorName);
             return `
               <div class="flex items-center justify-between p-1.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-slate-700 transition">
-                
-                <!-- Size Label -->
                 <div class="flex items-center gap-2 min-w-0 flex-1">
-                  <span class="w-6 h-6 rounded-md bg-slate-800 text-slate-200 text-xs font-bold flex items-center justify-center border border-slate-700">
-                    ${size}
-                  </span>
+                  <span class="w-6 h-6 rounded-md bg-slate-800 text-slate-200 text-xs font-bold flex items-center justify-center border border-slate-700">${size}</span>
                   <span class="text-xs font-medium text-slate-200">সাইজ ${size}</span>
                 </div>
-
-                <!-- Stock Counter Control -->
                 <div class="flex items-center gap-1 flex-shrink-0">
-                  <button 
-                    onclick="adjustStock('${code}', ${size}, '${colorName}', -1)"
-                    class="w-6 h-6 rounded bg-slate-800 hover:bg-rose-900/60 hover:text-rose-300 text-slate-300 font-bold flex items-center justify-center text-xs transition"
-                  >
-                    -
-                  </button>
-
-                  <input 
-                    type="number" 
-                    min="0" 
-                    value="${currentStock}" 
-                    onchange="onStockInputChange('${code}', ${size}, '${colorName}', this.value)"
-                    class="w-10 h-6 bg-slate-900 border border-slate-700 rounded text-center text-xs font-bold text-white focus:outline-none focus:border-rose-500"
-                  >
-
-                  <button 
-                    onclick="adjustStock('${code}', ${size}, '${colorName}', 1)"
-                    class="w-6 h-6 rounded bg-slate-800 hover:bg-emerald-900/60 hover:text-emerald-300 text-slate-300 font-bold flex items-center justify-center text-xs transition"
-                  >
-                    +
-                  </button>
+                  <button onclick="adjustStock('${code}', ${size}, '${colorName}', -1)" class="w-6 h-6 rounded bg-slate-800 hover:bg-rose-900/60 hover:text-rose-300 text-slate-300 font-bold flex items-center justify-center text-xs transition">-</button>
+                  <input type="number" min="0" value="${currentStock}" onchange="onStockInputChange('${code}', ${size}, '${colorName}', this.value)" class="w-10 h-6 bg-slate-900 border border-slate-700 rounded text-center text-xs font-bold text-white focus:outline-none focus:border-rose-500">
+                  <button onclick="adjustStock('${code}', ${size}, '${colorName}', 1)" class="w-6 h-6 rounded bg-slate-800 hover:bg-emerald-900/60 hover:text-emerald-300 text-slate-300 font-bold flex items-center justify-center text-xs transition">+</button>
                 </div>
-
               </div>
             `;
           }).join('')}
@@ -1574,13 +1240,7 @@
                     const stk = getStock(code, sz, color.name);
                     return `
                       <td class="p-1 text-center">
-                        <input 
-                          type="number" 
-                          min="0" 
-                          value="${stk}"
-                          onchange="onStockInputChange('${code}', ${sz}, '${color.name}', this.value)"
-                          class="w-7 h-6 bg-slate-950 border border-slate-800 rounded text-center font-bold text-[11px] ${stk > 0 ? 'text-emerald-400 border-emerald-900/50' : 'text-slate-600'} focus:outline-none focus:border-rose-500"
-                        >
+                        <input type="number" min="0" value="${stk}" onchange="onStockInputChange('${code}', ${sz}, '${color.name}', this.value)" class="w-7 h-6 bg-slate-950 border border-slate-800 rounded text-center font-bold text-[11px] ${stk > 0 ? 'text-emerald-400 border-emerald-900/50' : 'text-slate-600'} focus:outline-none focus:border-rose-500">
                       </td>
                     `;
                   }).join('')}
@@ -1614,26 +1274,26 @@
       }
     }
 
-    // --- 10. STOCK UPDATE ACTIONS ---
-    function adjustStock(code, size, colorName, delta, source = 'UI') {
+    // --- 9. STOCK UPDATE ACTIONS (INSTANT OPTIMISTIC UI) ---
+    function adjustStock(code, size, colorName, delta) {
       const current = getStock(code, size, colorName);
-      setStock(code, size, colorName, current + delta, true, source);
+      setStock(code, size, colorName, current + delta);
       renderCardElement(code);
-      updateKPIs();
     }
 
     function onStockInputChange(code, size, colorName, valStr) {
       setStock(code, size, colorName, valStr);
       renderCardElement(code);
-      updateKPIs();
     }
 
     function updateNote(code, text) {
-      notesData[code] = text.trim();
-      saveToLocalStorage(true);
+      const clean = text.trim();
+      notesData[code] = clean;
+      scheduleLocalSave();
+      queueCloudNotePatch(code, clean);
     }
 
-    // --- 11. PAGINATION CONTROLS RENDERING ---
+    // --- 10. PAGINATION ---
     function renderPaginationControls(totalItems) {
       const totalPages = Math.ceil(totalItems / pageSize) || 1;
       const startItem = totalItems === 0 ? 0 : (currentPage - 1) * pageSize + 1;
@@ -1644,11 +1304,7 @@
       document.getElementById('pagination-info-bottom').textContent = infoStr;
 
       let btnsHtml = `
-        <button 
-          onclick="goToPage(${currentPage - 1})" 
-          ${currentPage === 1 ? 'disabled' : ''} 
-          class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 disabled:opacity-40 disabled:hover:bg-slate-800 transition"
-        >
+        <button onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 disabled:opacity-40 transition">
           <i data-lucide="chevron-left" class="w-4 h-4"></i>
         </button>
       `;
@@ -1667,22 +1323,13 @@
           btnsHtml += `<span class="px-2 py-1 text-slate-600">...</span>`;
         } else {
           btnsHtml += `
-            <button 
-              onclick="goToPage(${p})" 
-              class="px-3 py-1 rounded font-semibold transition ${p === currentPage ? 'bg-rose-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}"
-            >
-              ${p}
-            </button>
+            <button onclick="goToPage(${p})" class="px-3 py-1 rounded font-semibold transition ${p === currentPage ? 'bg-rose-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">${p}</button>
           `;
         }
       });
 
       btnsHtml += `
-        <button 
-          onclick="goToPage(${currentPage + 1})" 
-          ${currentPage === totalPages ? 'disabled' : ''} 
-          class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 disabled:opacity-40 disabled:hover:bg-slate-800 transition"
-        >
+        <button onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 disabled:opacity-40 transition">
           <i data-lucide="chevron-right" class="w-4 h-4"></i>
         </button>
       `;
@@ -1699,21 +1346,17 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // --- 12. KPI STATS COMPUTATION ---
+    // --- 11. KPI STATS ---
     function updateKPIs() {
       let totalPairs = 0;
       let lowStockCount = 0;
       let outOfStockCount = 0;
 
       for (let i = 1; i <= TOTAL_DESIGNS; i++) {
-        const code = `ANS-${i}`;
-        const total = getDesignTotalStock(code);
+        const total = getDesignTotalStock(`ANS-${i}`);
         totalPairs += total;
-        if (total === 0) {
-          outOfStockCount++;
-        } else if (total < 5) {
-          lowStockCount++;
-        }
+        if (total === 0) outOfStockCount++;
+        else if (total < 5) lowStockCount++;
       }
 
       document.getElementById('kpi-total-designs').textContent = TOTAL_DESIGNS;
@@ -1722,16 +1365,18 @@
       document.getElementById('kpi-out-of-stock').textContent = outOfStockCount;
     }
 
-    // --- 13. IMAGE MODAL & THUMBNAIL MANAGEMENT ---
+    // --- 12. IMAGE MODAL ---
     async function loadCardImage(code) {
       const imgElem = document.getElementById(`thumb-${code}`);
       const placeholderElem = document.getElementById(`thumb-placeholder-${code}`);
       if (!imgElem) return;
 
-      const dbDataUrl = await getImageDB(code);
-      const finalSrc = dbDataUrl || await resolveRepoImage(code);
+      const finalSrc = imageUrlCache[code] !== undefined
+        ? imageUrlCache[code]
+        : (await getImageDB(code) || await resolveRepoImage(code));
 
       if (finalSrc) {
+        imageUrlCache[code] = finalSrc;
         imgElem.src = finalSrc;
         imgElem.classList.remove('hidden');
         if (placeholderElem) placeholderElem.classList.add('hidden');
@@ -1776,7 +1421,6 @@
       const urlInput = document.getElementById('image-url-input').value.trim();
 
       if (fileInput.files && fileInput.files[0]) {
-        const file = fileInput.files[0];
         const reader = new FileReader();
         reader.onload = async (e) => {
           const compressedDataUrl = await compressImage(e.target.result, 300, 300);
@@ -1784,7 +1428,7 @@
           renderCardElement(currentModalCode);
           closeImageModal();
         };
-        reader.readAsDataURL(file);
+        reader.readAsDataURL(fileInput.files[0]);
       } else if (urlInput) {
         await saveImageDB(currentModalCode, urlInput);
         renderCardElement(currentModalCode);
@@ -1808,404 +1452,117 @@
           const canvas = document.createElement('canvas');
           let width = img.width;
           let height = img.height;
-
           if (width > height) {
             if (width > maxWidth) {
               height = Math.round((height * maxWidth) / width);
               width = maxWidth;
             }
-          } else {
-            if (height > maxHeight) {
-              width = Math.round((width * maxHeight) / height);
-              height = maxHeight;
-            }
+          } else if (height > maxHeight) {
+            width = Math.round((width * maxHeight) / height);
+            height = maxHeight;
           }
-
           canvas.width = width;
           canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, width, height);
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
           resolve(canvas.toDataURL('image/jpeg', 0.85));
         };
         img.src = srcDataUrl;
       });
     }
 
-    // --- 14. EXPORT TO EXCEL / CSV ---
+    // --- 13. EXPORT CSV ---
     function exportToCSV() {
-      let csvRows = [];
-      csvRows.push(['Design Code', 'Custom Note', 'Size', 'Color', 'Stock Quantity'].join(','));
-
+      let csvRows = [['Design Code', 'Custom Note', 'Size', 'Color', 'Stock Quantity'].join(',')];
       for (let i = 1; i <= TOTAL_DESIGNS; i++) {
         const code = `ANS-${i}`;
         const note = (notesData[code] || '').replace(/,/g, ' ');
-
         if (stockData[code]) {
           for (const sz of SIZES) {
             if (stockData[code][sz]) {
               for (const color of COLORS) {
                 const qty = stockData[code][sz][color.name] || 0;
-                if (qty > 0) {
-                  csvRows.push([code, `"${note}"`, sz, `"${color.name}"`, qty].join(','));
-                }
+                if (qty > 0) csvRows.push([code, `"${note}"`, sz, `"${color.name}"`, qty].join(','));
               }
             }
           }
         }
       }
-
       if (csvRows.length === 1) {
         alert('এখনো কোনো স্টকের ডাটা নেই। আগে স্টক এন্ট্রি দিন।');
         return;
       }
-
-      const csvString = csvRows.join('\n');
-      const blob = new Blob(['\ufeff' + csvString], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(['\ufeff' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
-      link.setAttribute('href', url);
-      link.setAttribute('download', `AS_Fashion_Stock_${new Date().toISOString().slice(0,10)}.csv`);
+      link.href = url;
+      link.download = `AS_Fashion_Stock_${new Date().toISOString().slice(0,10)}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
     }
 
-    // --- 15. BACKUP & RESTORE JSON ---
+    // --- 14. BACKUP & RESTORE ---
     function openBackupModal() {
       document.getElementById('backup-modal').classList.remove('hidden');
     }
-
     function closeBackupModal() {
       document.getElementById('backup-modal').classList.add('hidden');
     }
-
     function exportJSONBackup() {
       const backupObj = {
-        version: 1,
+        version: 2,
         exportDate: new Date().toISOString(),
         stockData,
         notesData,
-        favouritesData,
-        activityLogs,
-        tgConfig: {
-          chatId: tgConfig.chatId,
-          lastUpdateId: tgConfig.lastUpdateId
-        }
+        favouritesData
       };
-
-      const jsonStr = JSON.stringify(backupObj, null, 2);
-      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
-      link.setAttribute('href', url);
-      link.setAttribute('download', `AS_Fashion_Backup_${new Date().toISOString().slice(0,10)}.json`);
+      link.href = url;
+      link.download = `AS_Fashion_Backup_${new Date().toISOString().slice(0,10)}.json`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
     }
-
     function importJSONBackup() {
       const fileInput = document.getElementById('import-json-input');
       if (!fileInput.files || !fileInput.files[0]) {
         alert('একটি বৈধ JSON ফাইল সিলেক্ট করুন');
         return;
       }
-
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = async (e) => {
         try {
           const imported = JSON.parse(e.target.result);
           if (imported.stockData) stockData = imported.stockData;
           if (imported.notesData) notesData = imported.notesData;
           if (Array.isArray(imported.favouritesData)) favouritesData = imported.favouritesData;
-          if (imported.activityLogs) activityLogs = imported.activityLogs;
-          if (imported.tgConfig) {
-            tgConfig.chatId = imported.tgConfig.chatId || tgConfig.chatId;
-            tgConfig.lastUpdateId = imported.tgConfig.lastUpdateId || tgConfig.lastUpdateId;
-          }
-
-          saveToLocalStorage(true);
+          scheduleLocalSave();
+          await pushFullLocalToCloud();
           applyFilters();
           closeBackupModal();
           alert('ডাটা সফলভাবে রিস্টোর করা হয়েছে!');
-        } catch (err) {
+        } catch {
           alert('ফাইলটি সঠিক JSON ব্যাকআপ ফাইল নয়।');
         }
       };
       reader.readAsText(fileInput.files[0]);
     }
 
-    // --- 16. RESET ALL DATA ---
+    // --- 15. RESET ---
     function confirmResetAll() {
-      if (confirm('⚠️ আপনি কি নিশ্চিত যে সমস্ত স্টক এবং নোট মুছে ফেলতে চান? (ডাটা ক্লিয়ার করার আগে ব্যাকআপ নিয়ে নিতে পারেন)')) {
+      if (confirm('⚠️ আপনি কি নিশ্চিত যে সমস্ত স্টক এবং নোট মুছে ফেলতে চান?')) {
         stockData = {};
         notesData = {};
         favouritesData = [...DEFAULT_FAVOURITES];
-        activityLogs = [];
-        saveToLocalStorage(true);
+        scheduleLocalSave();
+        pushFullLocalToCloud();
         applyFilters();
         alert('সমস্ত স্টক রিসেট করা হয়েছে!');
       }
     }
 
-    // --- 17. TELEGRAM BOT INTEGRATION ---
-    function openTelegramModal() {
-      document.getElementById('tg-token-input').value = tgConfig.token || DEFAULT_TG_TOKEN;
-      document.getElementById('tg-chat-id-input').value = tgConfig.chatId || '';
-      document.getElementById('tg-poll-enabled').checked = tgConfig.pollingEnabled !== false;
-      updateTelegramStatusUI();
-      document.getElementById('telegram-modal').classList.remove('hidden');
-    }
-
-    function closeTelegramModal() {
-      document.getElementById('telegram-modal').classList.add('hidden');
-    }
-
-    function saveTelegramSettings() {
-      const tokenVal = document.getElementById('tg-token-input').value.trim();
-      const chatIdVal = document.getElementById('tg-chat-id-input').value.trim();
-      const pollVal = document.getElementById('tg-poll-enabled').checked;
-
-      tgConfig.token = tokenVal || DEFAULT_TG_TOKEN;
-      tgConfig.chatId = chatIdVal;
-      tgConfig.pollingEnabled = pollVal;
-      saveToLocalStorage(true);
-      updateTelegramStatusUI();
-      startTelegramPolling();
-      alert('Telegram settings saved!');
-    }
-
-    function updateTelegramStatusUI() {
-      const dot = document.getElementById('tg-status-dot');
-      const modalStatus = document.getElementById('tg-modal-status');
-      const lastSyncEl = document.getElementById('tg-last-sync');
-
-      if (tgConfig.chatId) {
-        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-        if (modalStatus) {
-          modalStatus.textContent = `Connected (Chat: ${tgConfig.chatId})`;
-          modalStatus.className = 'text-emerald-400 font-semibold';
-        }
-      } else {
-        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-        if (modalStatus) {
-          modalStatus.textContent = 'Waiting for message / Chat ID';
-          modalStatus.className = 'text-amber-400 font-semibold';
-        }
-      }
-
-      if (lastSyncEl) {
-        lastSyncEl.textContent = tgConfig.lastSync || 'Never';
-      }
-    }
-
-    function startTelegramPolling() {
-      if (tgPollTimer) clearInterval(tgPollTimer);
-      if (tgConfig.pollingEnabled === false) return;
-      syncTelegramUpdates(false);
-      tgPollTimer = setInterval(() => {
-        syncTelegramUpdates(false);
-      }, 10000);
-    }
-
-    async function sendTelegramMessage(chatId, text) {
-      const token = tgConfig.token || DEFAULT_TG_TOKEN;
-      if (!token || !chatId) return;
-      try {
-        await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            chat_id: chatId,
-            text: text
-          })
-        });
-      } catch (err) {
-        console.error('Telegram send error:', err);
-      }
-    }
-
-    async function sendTelegramTest() {
-      const chatId = document.getElementById('tg-chat-id-input').value.trim() || tgConfig.chatId;
-      if (!chatId) {
-        alert('আগে বটে একটি মেসেজ পাঠান বা Chat ID দিন।');
-        return;
-      }
-      tgConfig.chatId = chatId;
-      await saveToLocalStorage(true);
-      await sendTelegramMessage(chatId, '✅ A & S FASHION Stock Bot connected! উদাহরণ: ANS-12, Black, 38');
-      alert('Test message sent!');
-    }
-
-    function matchColorName(rawColor) {
-      if (!rawColor) return null;
-      const cleaned = rawColor.trim().toLowerCase();
-      const exact = COLORS.find(c => c.name.toLowerCase() === cleaned);
-      if (exact) return exact.name;
-      if (cleaned === 'white') return 'Full white';
-      if (cleaned === 'offwhite' || cleaned === 'off-white') return 'Off white';
-      if (cleaned === 'rosegold' || cleaned === 'rose-gold') return 'Rose Gold';
-      return null;
-    }
-
-    function parseStockCommand(text) {
-      const raw = text.trim();
-      const lower = raw.toLowerCase();
-
-      const queryMatch = lower.match(/^(?:stock|check)\s+ans[-\s]?(\d+)$/i) || lower.match(/^ans[-\s]?(\d+)\?$/i);
-      if (queryMatch) {
-        const num = parseInt(queryMatch[1], 10);
-        if (num >= 1 && num <= TOTAL_DESIGNS) {
-          return { type: 'query', code: `ANS-${num}` };
-        }
-      }
-
-      const codeMatch = raw.match(/\bans[-\s]?(\d{1,3})\b/i);
-      if (!codeMatch) return null;
-      const codeNum = parseInt(codeMatch[1], 10);
-      if (codeNum < 1 || codeNum > TOTAL_DESIGNS) return null;
-      const code = `ANS-${codeNum}`;
-
-      const sizeMatch = raw.match(/\b(35|36|37|38|39|40|41)\b/);
-      if (!sizeMatch) return null;
-      const size = parseInt(sizeMatch[1], 10);
-
-      let matchedColor = null;
-      for (const c of COLORS) {
-        const re = new RegExp(`\\b${c.name.replace(/\s+/g, '\\s*')}\\b`, 'i');
-        if (re.test(raw)) {
-          matchedColor = c.name;
-          break;
-        }
-      }
-      if (!matchedColor) {
-        const parts = raw.split(/[,|\n]/).map(p => p.trim());
-        for (const part of parts) {
-          const guess = matchColorName(part);
-          if (guess) {
-            matchedColor = guess;
-            break;
-          }
-        }
-      }
-      if (!matchedColor) return null;
-
-      let delta = -1;
-      const explicitSigned = raw.match(/([+-]\s*\d+)/);
-      const isAddKeyword = /\b(add|in|restock|plus)\b/i.test(raw) || raw.includes('+');
-
-      if (explicitSigned) {
-        delta = parseInt(explicitSigned[1].replace(/\s+/g, ''), 10);
-      } else {
-        const qtyAfterMatch = raw.match(/\b(?:35|36|37|38|39|40|41)\b[\s,:-]*(\d+)\s*$/);
-        if (qtyAfterMatch) {
-          const qtyVal = parseInt(qtyAfterMatch[1], 10);
-          delta = isAddKeyword ? Math.abs(qtyVal) : -Math.abs(qtyVal);
-        } else if (isAddKeyword) {
-          delta = 1;
-        }
-      }
-
-      return { type: 'update', code, color: matchedColor, size, delta };
-    }
-
-    async function syncTelegramUpdates(showAlert = false) {
-      if (isSyncingTelegram) return;
-      const token = tgConfig.token || DEFAULT_TG_TOKEN;
-      if (!token) return;
-
-      isSyncingTelegram = true;
-      try {
-        await fetchCloudSnapshotOnce();
-
-        const offsetParam = tgConfig.lastUpdateId ? `?offset=${tgConfig.lastUpdateId + 1}&timeout=0` : '?timeout=0';
-        const res = await fetch(`https://api.telegram.org/bot${token}/getUpdates${offsetParam}`);
-        const data = await res.json();
-
-        tgConfig.lastSync = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-
-        if (data.ok && Array.isArray(data.result)) {
-          let anyStockChanged = false;
-
-          for (const upd of data.result) {
-            if (upd.update_id >= tgConfig.lastUpdateId) {
-              tgConfig.lastUpdateId = upd.update_id;
-            }
-
-            const msg = upd.message || upd.edited_message;
-            if (!msg || !msg.text) continue;
-
-            const chatId = msg.chat && msg.chat.id ? String(msg.chat.id) : '';
-            if (chatId && !tgConfig.chatId) {
-              tgConfig.chatId = chatId;
-            }
-
-            if (tgConfig.chatId && chatId && chatId !== String(tgConfig.chatId)) {
-              continue;
-            }
-
-            const parsed = parseStockCommand(msg.text);
-            if (!parsed) {
-              if (msg.text.trim() === '/start') {
-                await sendTelegramMessage(
-                  chatId,
-                  '👋 A & S FASHION Stock Bot ready!\nলিখুন: ANS-12, Black, 38 (স্টক -1 হবে)\nঅথবা: ANS-12, Black, 38, +5\nঅথবা: stock ANS-12'
-                );
-              }
-              continue;
-            }
-
-            if (parsed.type === 'query') {
-              const total = getDesignTotalStock(parsed.code);
-              let lines = [`📦 ${parsed.code} — মোট স্টক: ${total} পিস`];
-              for (const sz of SIZES) {
-                const szTotal = getSizeTotalStock(parsed.code, sz);
-                if (szTotal > 0) {
-                  const colorDetails = COLORS
-                    .map(c => ({ name: c.name, qty: getStock(parsed.code, sz, c.name) }))
-                    .filter(x => x.qty > 0)
-                    .map(x => `${x.name}: ${x.qty}`)
-                    .join(', ');
-                  lines.push(`• Size ${sz} (${szTotal}): ${colorDetails}`);
-                }
-              }
-              await sendTelegramMessage(chatId, lines.join('\n'));
-            } else if (parsed.type === 'update') {
-              const prevStock = getStock(parsed.code, parsed.size, parsed.color);
-              const nextStock = setStock(parsed.code, parsed.size, parsed.color, prevStock + parsed.delta, true, 'TG');
-              anyStockChanged = true;
-
-              await saveToLocalStorage(true);
-
-              const signText = parsed.delta >= 0 ? `+${parsed.delta}` : `${parsed.delta}`;
-              await sendTelegramMessage(
-                chatId,
-                `✅ Updated: ${parsed.code} | ${parsed.color} | Size ${parsed.size}\nChange: ${signText} (${prevStock} ➔ ${nextStock} পিস)\nDesign Total: ${getDesignTotalStock(parsed.code)} পিস`
-              );
-            }
-          }
-
-          await saveToLocalStorage(true);
-          if (anyStockChanged) {
-            applyFilters();
-          }
-        }
-
-        updateTelegramStatusUI();
-        if (showAlert) {
-          alert('Telegram sync completed!');
-        }
-      } catch (err) {
-        console.error('Telegram sync error:', err);
-        if (showAlert) {
-          alert('Telegram sync failed. Check internet/token.');
-        }
-      } finally {
-        isSyncingTelegram = false;
-      }
-    }
-
-    // Helper HTML escaper
     function escapeHtml(str) {
       return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
     }
