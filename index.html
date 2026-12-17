@@ -607,7 +607,7 @@
     let notesData = {};
     let favouritesData = [...DEFAULT_FAVOURITES];
     let activityLogs = [];
-    let activeCardSizes = {};
+    let activeCardColors = {}; // Now tracks active Color tab per card
     let cardMatrixViews = {};
 
     let cloudConfig = {
@@ -1117,6 +1117,18 @@
       return total;
     }
 
+    // Total stock for a specific color across all sizes
+    function getColorTotalStock(code, colorName) {
+      if (!stockData[code]) return 0;
+      let total = 0;
+      for (const sz of SIZES) {
+        if (stockData[code][sz] && stockData[code][sz][colorName]) {
+          total += stockData[code][sz][colorName];
+        }
+      }
+      return total;
+    }
+
     // --- 7. LOGGING & UNDO ---
     function addLogEntry(entry) {
       entry.id = Date.now() + Math.random().toString(36).substr(2, 4);
@@ -1372,7 +1384,7 @@
     function renderDesignCardHtml(code) {
       const totalStock = getDesignTotalStock(code);
       const note = notesData[code] || '';
-      const activeSize = activeCardSizes[code] || 35;
+      const activeColor = activeCardColors[code] || COLORS[0].name;
       const isMatrixView = !!cardMatrixViews[code];
       const fav = isFavourite(code);
 
@@ -1436,17 +1448,17 @@
 
           </div>
 
-          <!-- Size Selector Tabs -->
-          <div class="p-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-1 overflow-x-auto">
-            <div class="flex items-center gap-1">
-              ${SIZES.map(sz => {
-                const szTotal = getSizeTotalStock(code, sz);
-                const isActive = sz === activeSize && !isMatrixView;
-                const hasStock = szTotal > 0;
+          <!-- Color Selector Tabs (Replaced Size Tabs) -->
+          <div class="p-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-1">
+            <div class="flex items-center gap-1 overflow-x-auto pb-1">
+              ${COLORS.map(color => {
+                const colTotal = getColorTotalStock(code, color.name);
+                const isActive = color.name === activeColor && !isMatrixView;
+                const hasStock = colTotal > 0;
                 return `
                   <button 
-                    onclick="selectCardSize('${code}', ${sz})"
-                    class="px-2 py-1 rounded text-xs font-semibold flex items-center gap-1 transition ${
+                    onclick="selectCardColor('${code}', '${color.name}')"
+                    class="px-2 py-1 rounded text-[11px] font-semibold flex items-center gap-1.5 whitespace-nowrap flex-shrink-0 transition ${
                       isActive 
                         ? 'bg-rose-600 text-white shadow-sm' 
                         : hasStock 
@@ -1454,8 +1466,9 @@
                           : 'bg-slate-950 text-slate-500 hover:text-slate-300 border border-slate-800/80'
                     }"
                   >
-                    <span>${sz}</span>
-                    <span class="text-[10px] opacity-80 ${isActive ? 'text-white' : hasStock ? 'text-emerald-400' : 'text-slate-600'}">(${szTotal})</span>
+                    <span class="w-2.5 h-2.5 rounded-full flex-shrink-0 ${color.border ? 'swatch-border' : ''}" style="background-color: ${color.hex}"></span>
+                    <span>${color.name}</span>
+                    <span class="text-[10px] opacity-80 ${isActive ? 'text-white' : hasStock ? 'text-emerald-400' : 'text-slate-600'}">(${colTotal})</span>
                   </button>
                 `;
               }).join('')}
@@ -1464,44 +1477,50 @@
             <!-- Matrix View Toggle Button -->
             <button 
               onclick="toggleCardMatrix('${code}')"
-              title="সব সাইজ একসাথে দেখুন"
-              class="p-1 rounded text-xs font-semibold ${isMatrixView ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400 hover:text-white'} transition"
+              title="সব সাইজ ও কালার একসাথে দেখুন"
+              class="p-1.5 rounded text-xs font-semibold flex-shrink-0 ${isMatrixView ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400 hover:text-white'} transition"
             >
               <i data-lucide="grid" class="w-3.5 h-3.5"></i>
             </button>
           </div>
 
-          <!-- Color Control Section -->
+          <!-- Size Control Section (Replaced Color Control List) -->
           <div class="p-3 flex-1 bg-slate-900 space-y-2">
-            ${isMatrixView ? renderCardMatrixHtml(code) : renderCardSingleSizeColorsHtml(code, activeSize)}
+            ${isMatrixView ? renderCardMatrixHtml(code) : renderCardSingleColorSizesHtml(code, activeColor)}
           </div>
 
         </div>
       `;
     }
 
-    function renderCardSingleSizeColorsHtml(code, size) {
+    function renderCardSingleColorSizesHtml(code, colorName) {
+      const colorObj = COLORS.find(c => c.name === colorName) || { name: colorName, hex: '#94a3b8', border: false };
       return `
         <div class="text-[11px] font-semibold text-slate-400 flex items-center justify-between pb-1 border-b border-slate-800">
-          <span>সাইজ ${size} এর জন্য ১১টি কালার স্টক:</span>
-          <span class="text-slate-500">মোট: ${getSizeTotalStock(code, size)} পিস</span>
+          <span class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full ${colorObj.border ? 'swatch-border' : ''}" style="background-color: ${colorObj.hex}"></span>
+            <span>${colorName} কালারের সাইজ স্টক:</span>
+          </span>
+          <span class="text-slate-500">মোট: ${getColorTotalStock(code, colorName)} পিস</span>
         </div>
         <div class="space-y-1.5 max-h-[300px] overflow-y-auto pr-1">
-          ${COLORS.map(color => {
-            const currentStock = getStock(code, size, color.name);
+          ${SIZES.map(size => {
+            const currentStock = getStock(code, size, colorName);
             return `
               <div class="flex items-center justify-between p-1.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-slate-700 transition">
                 
-                <!-- Swatch & Color Name -->
+                <!-- Size Label -->
                 <div class="flex items-center gap-2 min-w-0 flex-1">
-                  <span class="w-3.5 h-3.5 rounded-full flex-shrink-0 ${color.border ? 'swatch-border' : ''}" style="background-color: ${color.hex}"></span>
-                  <span class="text-xs font-medium text-slate-200 truncate">${color.name}</span>
+                  <span class="w-6 h-6 rounded-md bg-slate-800 text-slate-200 text-xs font-bold flex items-center justify-center border border-slate-700">
+                    ${size}
+                  </span>
+                  <span class="text-xs font-medium text-slate-200">সাইজ ${size}</span>
                 </div>
 
                 <!-- Stock Counter Control -->
                 <div class="flex items-center gap-1 flex-shrink-0">
                   <button 
-                    onclick="adjustStock('${code}', ${size}, '${color.name}', -1)"
+                    onclick="adjustStock('${code}', ${size}, '${colorName}', -1)"
                     class="w-6 h-6 rounded bg-slate-800 hover:bg-rose-900/60 hover:text-rose-300 text-slate-300 font-bold flex items-center justify-center text-xs transition"
                   >
                     -
@@ -1511,12 +1530,12 @@
                     type="number" 
                     min="0" 
                     value="${currentStock}" 
-                    onchange="onStockInputChange('${code}', ${size}, '${color.name}', this.value)"
+                    onchange="onStockInputChange('${code}', ${size}, '${colorName}', this.value)"
                     class="w-10 h-6 bg-slate-900 border border-slate-700 rounded text-center text-xs font-bold text-white focus:outline-none focus:border-rose-500"
                   >
 
                   <button 
-                    onclick="adjustStock('${code}', ${size}, '${color.name}', 1)"
+                    onclick="adjustStock('${code}', ${size}, '${colorName}', 1)"
                     class="w-6 h-6 rounded bg-slate-800 hover:bg-emerald-900/60 hover:text-emerald-300 text-slate-300 font-bold flex items-center justify-center text-xs transition"
                   >
                     +
@@ -1573,8 +1592,8 @@
       `;
     }
 
-    function selectCardSize(code, size) {
-      activeCardSizes[code] = size;
+    function selectCardColor(code, colorName) {
+      activeCardColors[code] = colorName;
       cardMatrixViews[code] = false;
       renderCardElement(code);
     }
