@@ -969,6 +969,24 @@
       return total;
     }
 
+    // Colors ordered so available colors (stock > 0) appear first, highest stock first
+    function getOrderedColorsForDesign(code) {
+      const baseIndex = new Map(COLORS.map((c, idx) => [c.name, idx]));
+      return COLORS
+        .map(c => ({ ...c, total: getColorTotalStock(code, c.name) }))
+        .sort((a, b) => {
+          const aAvail = a.total > 0 ? 1 : 0;
+          const bAvail = b.total > 0 ? 1 : 0;
+          if (bAvail !== aAvail) return bAvail - aAvail;
+          if (aAvail && bAvail && b.total !== a.total) return b.total - a.total;
+          return baseIndex.get(a.name) - baseIndex.get(b.name);
+        });
+    }
+
+    function getAvailableColorsForDesign(code) {
+      return getOrderedColorsForDesign(code).filter(c => c.total > 0);
+    }
+
     // --- 7. FILTERING, SORTING & SEARCH (DEFAULT: HIGH STOCK -> LOW STOCK) ---
     function applyFilters() {
       const query = document.getElementById('search-input').value.trim().toLowerCase();
@@ -1107,7 +1125,9 @@
     function renderDesignCardHtml(code) {
       const totalStock = getDesignTotalStock(code);
       const note = notesData[code] || '';
-      const activeColor = activeCardColors[code] || COLORS[0].name;
+      const orderedColors = getOrderedColorsForDesign(code);
+      const availableColors = orderedColors.filter(c => c.total > 0);
+      const activeColor = activeCardColors[code] || (availableColors[0] ? availableColors[0].name : COLORS[0].name);
       const isMatrixView = !!cardMatrixViews[code];
       const fav = isFavourite(code);
 
@@ -1119,6 +1139,20 @@
       } else {
         statusBadgeHtml = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">${totalStock} Pairs</span>`;
       }
+
+      const availableSummaryHtml = availableColors.length > 0
+        ? `
+          <div class="mt-1.5 flex items-center flex-wrap gap-1">
+            <span class="text-[10px] font-semibold text-emerald-400">Available:</span>
+            ${availableColors.map(c => `
+              <button type="button" onclick="selectCardColor('${code}', '${c.name}')" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-[10px] font-semibold text-emerald-200 transition">
+                <span class="w-2 h-2 rounded-full ${c.border ? 'swatch-border' : ''}" style="background-color: ${c.hex}"></span>
+                <span>${c.name} (${c.total})</span>
+              </button>
+            `).join('')}
+          </div>
+        `
+        : `<p class="mt-1 text-[10px] text-slate-500">কোনো কালারে স্টক নেই</p>`;
 
       return `
         <div id="card-${code}" class="bg-slate-900 border ${fav ? 'border-amber-500/40 ring-1 ring-amber-500/20' : 'border-slate-800 hover:border-slate-700'} rounded-xl overflow-hidden flex flex-col transition-all duration-150 shadow-md">
@@ -1148,20 +1182,22 @@
               <div class="mt-1 flex items-center gap-1">
                 <input type="text" value="${escapeHtml(note)}" placeholder="নোট/মডেল নাম..." onchange="updateNote('${code}', this.value)" class="w-full bg-transparent text-xs text-slate-300 placeholder-slate-600 focus:bg-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-700 px-1 py-0.5 rounded border border-transparent hover:border-slate-800 transition">
               </div>
+
+              ${availableSummaryHtml}
             </div>
           </div>
 
           <div class="p-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-1">
             <div class="flex items-center gap-1 overflow-x-auto pb-1">
-              ${COLORS.map(color => {
-                const colTotal = getColorTotalStock(code, color.name);
+              ${orderedColors.map(color => {
+                const colTotal = color.total;
                 const isActive = color.name === activeColor && !isMatrixView;
                 const hasStock = colTotal > 0;
                 return `
-                  <button onclick="selectCardColor('${code}', '${color.name}')" class="px-2 py-1 rounded text-[11px] font-semibold flex items-center gap-1.5 whitespace-nowrap flex-shrink-0 transition ${isActive ? 'bg-rose-600 text-white shadow-sm' : hasStock ? 'bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700' : 'bg-slate-950 text-slate-500 hover:text-slate-300 border border-slate-800/80'}">
+                  <button onclick="selectCardColor('${code}', '${color.name}')" class="px-2 py-1 rounded text-[11px] font-semibold flex items-center gap-1.5 whitespace-nowrap flex-shrink-0 transition ${isActive ? 'bg-rose-600 text-white shadow-sm' : hasStock ? 'bg-slate-800 text-emerald-200 hover:bg-slate-700 border border-emerald-500/30' : 'bg-slate-950 text-slate-500 hover:text-slate-300 border border-slate-800/80'}">
                     <span class="w-2.5 h-2.5 rounded-full flex-shrink-0 ${color.border ? 'swatch-border' : ''}" style="background-color: ${color.hex}"></span>
                     <span>${color.name}</span>
-                    <span class="text-[10px] opacity-80 ${isActive ? 'text-white' : hasStock ? 'text-emerald-400' : 'text-slate-600'}">(${colTotal})</span>
+                    <span class="text-[10px] font-bold ${isActive ? 'text-white' : hasStock ? 'text-emerald-400' : 'text-slate-600'}">(${colTotal})</span>
                   </button>
                 `;
               }).join('')}
@@ -1211,9 +1247,10 @@
     }
 
     function renderCardMatrixHtml(code) {
+      const orderedColors = getOrderedColorsForDesign(code);
       return `
         <div class="text-[11px] font-semibold text-amber-400 flex items-center justify-between pb-1 border-b border-slate-800">
-          <span>Matrix View (সব সাইজ একসাথে)</span>
+          <span>Matrix View (Available কালার আগে)</span>
           <button onclick="toggleCardMatrix('${code}')" class="text-[10px] text-slate-400 hover:underline">সাধারণ ভিউ</button>
         </div>
         <div class="overflow-x-auto max-h-[320px] overflow-y-auto">
@@ -1225,9 +1262,9 @@
               </tr>
             </thead>
             <tbody>
-              ${COLORS.map(color => `
-                <tr class="border-b border-slate-800/50 hover:bg-slate-950/50">
-                  <td class="p-1 font-medium text-slate-300 flex items-center gap-1.5 whitespace-nowrap">
+              ${orderedColors.map(color => `
+                <tr class="border-b border-slate-800/50 hover:bg-slate-950/50 ${color.total > 0 ? 'bg-emerald-950/15' : ''}">
+                  <td class="p-1 font-medium ${color.total > 0 ? 'text-emerald-200 font-semibold' : 'text-slate-400'} flex items-center gap-1.5 whitespace-nowrap">
                     <span class="w-2.5 h-2.5 rounded-full ${color.border ? 'swatch-border' : ''}" style="background-color: ${color.hex}"></span>
                     <span>${color.name}</span>
                   </td>
