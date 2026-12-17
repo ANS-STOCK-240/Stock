@@ -765,7 +765,6 @@
         updateCloudStatusUI('Live Fast Sync', 'bg-emerald-400', '');
       } catch (err) {
         console.error('Cloud PATCH error:', err);
-        // Re-queue failed items so nothing is lost
         Object.assign(pendingStockPatches, stockBatch);
         Object.assign(pendingNotePatches, noteBatch);
         if (doFav) pendingFavSync = true;
@@ -804,7 +803,6 @@
 
     function applyRemotePayload(payload) {
       if (!payload || typeof payload !== 'object') return;
-      // Don't overwrite local optimistic edits that are still waiting to flush
       if (Object.keys(pendingStockPatches).length > 0 || Object.keys(pendingNotePatches).length > 0 || pendingFavSync) {
         return;
       }
@@ -909,7 +907,6 @@
         console.error('EventSource error:', err);
       }
 
-      // Gentle fallback poll (15s, paused when tab is hidden)
       cloudPollTimer = setInterval(() => {
         if (!document.hidden) fetchCloudSnapshotOnce();
       }, 15000);
@@ -972,7 +969,7 @@
       return total;
     }
 
-    // --- 7. FILTERING, SORTING & SEARCH ---
+    // --- 7. FILTERING, SORTING & SEARCH (DEFAULT: HIGH STOCK -> LOW STOCK) ---
     function applyFilters() {
       const query = document.getElementById('search-input').value.trim().toLowerCase();
       const stockStatus = document.getElementById('filter-stock-status').value;
@@ -1013,12 +1010,11 @@
         filteredCodes.push(code);
       }
 
+      // Default sort: highest stock first, then lowest stock; tie-breaker by code number
       filteredCodes.sort((a, b) => {
-        const aIdx = favouritesData.indexOf(a);
-        const bIdx = favouritesData.indexOf(b);
-        if (aIdx !== -1 && bIdx !== -1) return aIdx - bIdx;
-        if (aIdx !== -1) return -1;
-        if (bIdx !== -1) return 1;
+        const stockA = getDesignTotalStock(a);
+        const stockB = getDesignTotalStock(b);
+        if (stockB !== stockA) return stockB - stockA;
         return parseInt(a.replace('ANS-', ''), 10) - parseInt(b.replace('ANS-', ''), 10);
       });
 
@@ -1140,7 +1136,6 @@
               <div class="flex items-center justify-between gap-1">
                 <div class="flex items-center gap-1.5 min-w-0">
                   <span class="text-base font-extrabold text-white tracking-wide">${code}</span>
-                  ${fav ? '<span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">Top</span>' : ''}
                 </div>
                 <div class="flex items-center gap-1.5 flex-shrink-0">
                   ${statusBadgeHtml}
