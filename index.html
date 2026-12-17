@@ -164,7 +164,7 @@
       <!-- Low Stock Items (< 5 pairs) -->
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex items-center justify-between shadow-sm">
         <div>
-          <p class="text-xs text-slate-400 font-medium">লো স্টক ডিজাইন (< 5 পিস)</p>
+          <p class="text-xs text-slate-400 font-medium">লো স্টক ডিজাইন (&lt; 5 পিস)</p>
           <p id="kpi-low-stock" class="text-2xl font-extrabold text-amber-400 mt-0.5">0</p>
           <p class="text-[11px] text-amber-500/80 mt-1">দ্রুত রিস্টক প্রয়োজন</p>
         </div>
@@ -228,8 +228,9 @@
           <!-- Stock Filter -->
           <select id="filter-stock-status" onchange="applyFilters()" class="bg-slate-950 border border-slate-700 rounded-lg text-xs py-2 px-3 text-slate-200 focus:outline-none focus:border-rose-500">
             <option value="all">সব স্টক ফিল্টার</option>
-            <option value="in_stock">শুধুমাত্র স্টক আছে (Stock > 0)</option>
-            <option value="low_stock">লো স্টক (< 5 পিস)</option>
+            <option value="favourite">শুধুমাত্র Favourite (★)</option>
+            <option value="in_stock">শুধুমাত্র স্টক আছে (Stock &gt; 0)</option>
+            <option value="low_stock">লো স্টক (&lt; 5 পিস)</option>
             <option value="out_of_stock">স্টক শেষ (0 পিস)</option>
           </select>
 
@@ -538,7 +539,7 @@
         <!-- Export Box -->
         <div class="p-3 bg-slate-950 border border-slate-800 rounded-lg space-y-2">
           <h4 class="font-bold text-slate-200">১. ডাটা ব্যাকআপ ডাউনলোড করুন</h4>
-          <p class="text-slate-400">আপনার সব স্টক এন্ট্রি ও নোট ব্যাকআপ ফাইল হিসেবে সেভ করে রাখুন।</p>
+          <p class="text-slate-400">আপনার সব স্টক এন্ট্রি, নোট ও ফেভারিট লিস্ট ব্যাকআপ ফাইল হিসেবে সেভ করে রাখুন।</p>
           <button onclick="exportJSONBackup()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded text-xs flex items-center gap-1.5">
             <i data-lucide="download" class="w-4 h-4"></i>
             <span>JSON Backup ডাউনলোড করুন</span>
@@ -573,6 +574,15 @@
     const DEFAULT_TG_TOKEN = '9222460841:AAHyVfwt8axtxmNkG7kw9s4xN8pS3uctsTI';
     const REPO_IMAGE_FOLDER = 'images';
 
+    // Default Favourites (pinned at the top in exact order)
+    const DEFAULT_FAVOURITES = [
+      'ANS-195', 'ANS-199', 'ANS-246', 'ANS-138', 'ANS-18', 'ANS-32', 'ANS-24',
+      'ANS-28', 'ANS-33', 'ANS-41', 'ANS-247', 'ANS-183', 'ANS-114', 'ANS-120',
+      'ANS-122', 'ANS-123', 'ANS-124', 'ANS-126', 'ANS-132', 'ANS-137', 'ANS-149',
+      'ANS-155', 'ANS-157', 'ANS-162', 'ANS-163', 'ANS-165', 'ANS-171', 'ANS-190',
+      'ANS-192', 'ANS-245', 'ANS-220'
+    ];
+
     // Firebase Realtime Database configuration
     const DEFAULT_CLOUD_URL = 'https://ans-stock-default-rtdb.firebaseio.com';
     const DEFAULT_CLOUD_ROOM = 'as_fashion_main';
@@ -595,6 +605,7 @@
     // --- 2. GLOBAL APP STATE ---
     let stockData = {};
     let notesData = {};
+    let favouritesData = [...DEFAULT_FAVOURITES];
     let activityLogs = [];
     let activeCardSizes = {};
     let cardMatrixViews = {};
@@ -731,6 +742,14 @@
         const savedNotes = localStorage.getItem('as_fashion_notes_v1');
         if (savedNotes) notesData = JSON.parse(savedNotes);
 
+        const savedFavs = localStorage.getItem('as_fashion_favs_v1');
+        if (savedFavs) {
+          const parsedFavs = JSON.parse(savedFavs);
+          favouritesData = Array.isArray(parsedFavs) ? parsedFavs : [...DEFAULT_FAVOURITES];
+        } else {
+          favouritesData = [...DEFAULT_FAVOURITES];
+        }
+
         const savedLogs = localStorage.getItem('as_fashion_logs_v1');
         if (savedLogs) activityLogs = JSON.parse(savedLogs);
 
@@ -765,6 +784,7 @@
       try {
         localStorage.setItem('as_fashion_stock_v1', JSON.stringify(stockData));
         localStorage.setItem('as_fashion_notes_v1', JSON.stringify(notesData));
+        localStorage.setItem('as_fashion_favs_v1', JSON.stringify(favouritesData));
         localStorage.setItem('as_fashion_logs_v1', JSON.stringify(activityLogs));
         localStorage.setItem('as_fashion_tg_v1', JSON.stringify(tgConfig));
         localStorage.setItem('as_fashion_cloud_v1', JSON.stringify(cloudConfig));
@@ -777,6 +797,22 @@
         return syncStateToCloud();
       }
       return Promise.resolve();
+    }
+
+    // --- FAVOURITES HELPERS ---
+    function isFavourite(code) {
+      return favouritesData.includes(code);
+    }
+
+    function toggleFavourite(code) {
+      const idx = favouritesData.indexOf(code);
+      if (idx === -1) {
+        favouritesData.push(code);
+      } else {
+        favouritesData.splice(idx, 1);
+      }
+      saveToLocalStorage(true);
+      applyFilters();
     }
 
     // --- 5. SHARED CLOUD SYNC (FIREBASE REALTIME DB REST + SSE + FALLBACK POLL) ---
@@ -835,6 +871,7 @@
       return JSON.stringify({
         stockData: payload.stockData || {},
         notesData: payload.notesData || {},
+        favouritesData: Array.isArray(payload.favouritesData) ? payload.favouritesData : DEFAULT_FAVOURITES,
         activityLogs: payload.activityLogs || [],
         tgChatId: (payload.tgConfig && payload.tgConfig.chatId) || '',
         tgLastUpdateId: (payload.tgConfig && payload.tgConfig.lastUpdateId) || 0
@@ -850,6 +887,9 @@
       try {
         stockData = payload.stockData && typeof payload.stockData === 'object' ? payload.stockData : {};
         notesData = payload.notesData && typeof payload.notesData === 'object' ? payload.notesData : {};
+        if (Array.isArray(payload.favouritesData)) {
+          favouritesData = payload.favouritesData;
+        }
         activityLogs = Array.isArray(payload.activityLogs) ? payload.activityLogs : [];
         if (payload.tgConfig) {
           tgConfig.chatId = payload.tgConfig.chatId || tgConfig.chatId;
@@ -874,6 +914,7 @@
       const payload = {
         stockData,
         notesData,
+        favouritesData,
         activityLogs,
         tgConfig: {
           chatId: tgConfig.chatId,
@@ -1173,7 +1214,7 @@
       lucide.createIcons();
     }
 
-    // --- 8. FILTERING & SEARCH LOGIC ---
+    // --- 8. FILTERING, SORTING & SEARCH LOGIC ---
     function applyFilters() {
       const query = document.getElementById('search-input').value.trim().toLowerCase();
       const stockStatus = document.getElementById('filter-stock-status').value;
@@ -1185,6 +1226,7 @@
         const code = `ANS-${i}`;
         const note = (notesData[code] || '').toLowerCase();
         const totalStock = getDesignTotalStock(code);
+        const fav = isFavourite(code);
 
         let matchesText = false;
         if (!query) {
@@ -1197,6 +1239,7 @@
         }
         if (!matchesText) continue;
 
+        if (stockStatus === 'favourite' && !fav) continue;
         if (stockStatus === 'in_stock' && totalStock === 0) continue;
         if (stockStatus === 'low_stock' && (totalStock === 0 || totalStock >= 5)) continue;
         if (stockStatus === 'out_of_stock' && totalStock > 0) continue;
@@ -1216,6 +1259,22 @@
 
         filteredCodes.push(code);
       }
+
+      // Sort: Favourites ALWAYS first (preserving favouritesData / DEFAULT_FAVOURITES order), then numeric ANS order
+      filteredCodes.sort((a, b) => {
+        const aIdx = favouritesData.indexOf(a);
+        const bIdx = favouritesData.indexOf(b);
+        const aFav = aIdx !== -1;
+        const bFav = bIdx !== -1;
+
+        if (aFav && bFav) return aIdx - bIdx;
+        if (aFav) return -1;
+        if (bFav) return 1;
+
+        const aNum = parseInt(a.replace('ANS-', ''), 10);
+        const bNum = parseInt(b.replace('ANS-', ''), 10);
+        return aNum - bNum;
+      });
 
       const maxPage = Math.max(1, Math.ceil(filteredCodes.length / pageSize));
       if (currentPage > maxPage) currentPage = 1;
@@ -1315,6 +1374,7 @@
       const note = notesData[code] || '';
       const activeSize = activeCardSizes[code] || 35;
       const isMatrixView = !!cardMatrixViews[code];
+      const fav = isFavourite(code);
 
       let statusBadgeHtml = '';
       if (totalStock === 0) {
@@ -1326,7 +1386,7 @@
       }
 
       return `
-        <div id="card-${code}" class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden flex flex-col transition-all duration-200 hover:border-slate-700 shadow-md">
+        <div id="card-${code}" class="bg-slate-900 border ${fav ? 'border-amber-500/40 ring-1 ring-amber-500/20' : 'border-slate-800 hover:border-slate-700'} rounded-xl overflow-hidden flex flex-col transition-all duration-200 shadow-md">
           
           <!-- Card Header & Image Bar -->
           <div class="p-3 bg-slate-950 border-b border-slate-800 flex items-start gap-3">
@@ -1343,11 +1403,23 @@
               </div>
             </div>
 
-            <!-- Code, Note & Stock Badge -->
+            <!-- Code, Favourite, Note & Stock Badge -->
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-1">
-                <span class="text-base font-extrabold text-white tracking-wide">${code}</span>
-                ${statusBadgeHtml}
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="text-base font-extrabold text-white tracking-wide">${code}</span>
+                  ${fav ? '<span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">Top</span>' : ''}
+                </div>
+                <div class="flex items-center gap-1.5 flex-shrink-0">
+                  ${statusBadgeHtml}
+                  <button
+                    onclick="toggleFavourite('${code}')"
+                    title="${fav ? 'Remove from Favourite' : 'Add to Favourite (Pin to Top)'}"
+                    class="p-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 transition flex items-center justify-center"
+                  >
+                    <i data-lucide="heart" class="w-3.5 h-3.5 ${fav ? 'fill-rose-500 text-rose-500' : 'text-slate-500 hover:text-rose-400'}"></i>
+                  </button>
+                </div>
               </div>
               
               <!-- Editable Custom Note -->
@@ -1794,6 +1866,7 @@
         exportDate: new Date().toISOString(),
         stockData,
         notesData,
+        favouritesData,
         activityLogs,
         tgConfig: {
           chatId: tgConfig.chatId,
@@ -1825,6 +1898,7 @@
           const imported = JSON.parse(e.target.result);
           if (imported.stockData) stockData = imported.stockData;
           if (imported.notesData) notesData = imported.notesData;
+          if (Array.isArray(imported.favouritesData)) favouritesData = imported.favouritesData;
           if (imported.activityLogs) activityLogs = imported.activityLogs;
           if (imported.tgConfig) {
             tgConfig.chatId = imported.tgConfig.chatId || tgConfig.chatId;
@@ -1847,6 +1921,7 @@
       if (confirm('⚠️ আপনি কি নিশ্চিত যে সমস্ত স্টক এবং নোট মুছে ফেলতে চান? (ডাটা ক্লিয়ার করার আগে ব্যাকআপ নিয়ে নিতে পারেন)')) {
         stockData = {};
         notesData = {};
+        favouritesData = [...DEFAULT_FAVOURITES];
         activityLogs = [];
         saveToLocalStorage(true);
         applyFilters();
